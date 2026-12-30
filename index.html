@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>עוד רגע</title>
-<meta name="claude:search" content="הדמיה תלת־ממדית אינטראקטיבית של קונספט למקלחת ביתית. מתלה מגבת מזהה ומפעיל, מתכון אישי לפי שעה ועונה, יד על הגוף מעבירה את המים, וסיום הדרגתי שהגוף מוביל. כולל התהליך המלא, חוקיות, מקרי קצה, מה קיים ומה חדש. Interactive 3D shower concept simulation, full process, rules and edge cases.">
+<meta name="claude:search" content="הדמיה תלת־ממדית אינטראקטיבית של קונספט למקלחת ביתית. מתלה מגבת מזהה ומפעיל, תוכנית אישית לפי שעה ועונה, יד על הגוף מעבירה את המים, וסיום הדרגתי שהגוף מוביל. כולל התהליך המלא, חוקיות, מקרי קצה, מה קיים ומה חדש. Interactive 3D shower concept simulation, full process, rules and edge cases.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700;800&display=swap">
 <style>
 :root{--deep:#0d3137;--deep2:#164750;--plaster:#efe5d6;--ink:#12292d;--soft:#465a5d;--coral:#d9482b;--water:#8fd0da;--line:#cdbfa9}
@@ -44,13 +44,13 @@ fieldset{border:0;padding:0;margin:0}legend{font-size:15px;color:#c9dfe2;padding
 .marks button[aria-current=step]{color:#fff;font-weight:700}
 .dock .wall{min-height:44px;padding:0 14px;border:1px solid #6b9aa1;background:none;color:#fff;border-radius:6px;cursor:pointer}
 .dock .wall[aria-pressed=true]{background:var(--water);color:var(--deep);border-color:var(--water);font-weight:700}
-.hint{position:absolute;top:12px;inset-inline-start:14px;font-size:14px;background:rgba(13,49,55,.75);padding:4px 10px;border-radius:4px}
+.tag{position:absolute;top:0;left:0;padding:1px 9px 2px;border-radius:4px;background:#fffaf1;color:#12292d;font-size:14px;font-weight:700;pointer-events:none;transition:opacity .3s;white-space:nowrap}.tag::after{content:"";position:absolute;left:50%;top:100%;border:5px solid transparent;border-top-color:#fffaf1;transform:translateX(-50%)}@media(min-width:821px){.marks button{font-size:13px;letter-spacing:-.01em}}.tag.under::after{top:auto;bottom:100%;border-color:transparent;border-bottom-color:#fffaf1}.prog{position:absolute;top:0;inset-inline:0;display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:10px 14px;background:rgba(13,49,55,.86);color:#c9dfe2;font-size:15px}.prog b{color:#fff;margin-inline-end:6px}.prog span{padding:2px 10px;border:1px solid #3f7179;border-radius:4px}.prog .on{background:var(--water);border-color:var(--water);color:var(--deep);font-weight:700}.hint{position:absolute;top:62px;inset-inline-start:14px;font-size:14px;background:rgba(13,49,55,.75);padding:4px 10px;border-radius:4px}@media(max-width:820px){.hint{display:none}.prog{font-size:13px;gap:4px;padding:8px 10px}.prog b{flex-basis:100%}.prog span{padding:1px 7px}}
 @media(max-width:820px){.stage{display:flex;flex-direction:column-reverse;height:auto;max-height:none}.view{height:66svh;min-height:430px}.side{overflow:visible}.side h1{font-size:34px}.now{min-height:150px}.dock{grid-template-columns:auto 1fr;gap:8px 12px}.two{grid-column:1/-1}.marks button{font-size:0;min-height:12px;padding:0}.marks button[aria-current=step]{font-size:14px;overflow:visible}}
 </style>
 <main>
 <section class="stage" aria-label="הדמיית המקלחת">
 <div class="side">
-<div><h1>עוד רגע</h1><p class="sub">המקלחת יודעת איך את אוהבת להתחיל.<br>את הסוף מחליט הגוף שלך.</p></div>
+<div><h1>עוד רגע</h1><p class="sub">המקלחת יודעת איך את אוהבת להתחיל.<br>ובסוף היא נותנת לך עוד רגע.</p></div>
 <div class="now" aria-live="polite"><h2 id="t">כניסה</h2><p id="p"></p><p id="m"></p></div>
 <div class="habit"><p id="ask"></p><div class="hands" id="hand"></div><div class="ctl"><button type="button" id="step">צעד קדימה</button><button type="button" id="press">סיימתי</button><span class="heat"><button type="button" id="cool" aria-label="קריר יותר">−</button><output id="deg">38°</output><button type="button" id="warm" aria-label="חם יותר">+</button></span></div></div>
 <fieldset><legend>איזה מתלה סובבו?</legend><div class="seg" id="who"></div></fieldset>
@@ -60,6 +60,7 @@ fieldset{border:0;padding:0;margin:0}legend{font-size:15px;color:#c9dfe2;padding
 </div>
 <div class="view" id="view">
 <p class="load" id="load">בונה את החלל…</p>
+<div class="prog" id="prog"></div>
 <p class="hint">גררי כדי לסובב</p>
 <div class="dock">
 <button class="play" id="play" aria-label="השהיה"><svg viewBox="0 0 24 24"><path id="pi" d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg></button>
@@ -69,105 +70,32 @@ fieldset{border:0;padding:0;margin:0}legend{font-size:15px;color:#c9dfe2;padding
 </div>
 </section>
 <style>
-table{width:100%;border-collapse:collapse;margin-top:28px}
-thead th{font-size:15px;font-weight:600;text-align:start;color:var(--soft);padding:8px 0 8px 18px;border-bottom:2px solid var(--ink)}
-tbody th{text-align:start;font-weight:700;width:9em;padding:15px 0 15px 18px;border-bottom:1px solid var(--line);vertical-align:top}
-tbody td{padding:15px 0 15px 22px;border-bottom:1px solid var(--line);vertical-align:top}
-.t2 tbody th{width:17em}.t4 td{width:43%}
-.cases{background:#fffaf1}.lead{margin-top:14px;max-width:68ch}a{color:inherit;text-underline-offset:3px}
-@media(max-width:700px){thead{display:none}tbody tr{display:grid;padding:14px 0;border-bottom:1px solid var(--line)}tbody th,tbody td,.t2 tbody th,.t4 td{border:0;padding:3px 0;width:auto}.t4 td::before{content:attr(data-l) ": ";color:var(--soft)}}
+.brief .g{display:grid;grid-template-columns:1fr 1fr;gap:34px clamp(24px,5vw,72px);margin-top:30px}.brief .g div{border-top:3px solid var(--coral);padding-top:14px}.brief h3{font-size:24px;margin-bottom:6px}
+table{width:100%;border-collapse:collapse;margin-top:28px}thead th{font-size:15px;font-weight:600;text-align:start;color:var(--soft);padding:8px 0 8px 18px;border-bottom:2px solid var(--ink)}
+tbody th{text-align:start;font-weight:700;width:9em;padding:15px 0 15px 18px;border-bottom:1px solid var(--line);vertical-align:top}tbody td{width:43%;padding:15px 0 15px 22px;border-bottom:1px solid var(--line);vertical-align:top}
+.flow{background:#fffaf1}a{color:inherit;text-underline-offset:3px}
+.know{background:var(--deep);color:#fff}.know .g{display:grid;grid-template-columns:1fr 1fr;gap:clamp(28px,5vw,72px)}.know h2{font-size:clamp(26px,3vw,34px)}.know p,.know ul,.know dl{margin:14px 0 0;color:#dcebed}.know ul{padding:0 1.2em 0 0}.know li{padding:3px 0}.know dt{font-weight:700;color:#fff;margin-top:14px}.know dd{margin:2px 0 0}
+.open p{margin-top:12px;max-width:72ch}
+@media(max-width:700px){.brief .g,.know .g{grid-template-columns:1fr}thead{display:none}tbody tr{display:grid;padding:14px 0;border-bottom:1px solid var(--line)}tbody th,tbody td{border:0;padding:3px 0;width:auto}tbody td::before{content:attr(data-l) ": ";color:var(--soft)}}
 </style>
-<section class="band"><div class="in"><h2>התהליך המלא, מהמגבת עד המגבת</h2>
-<p class="lead"><b>המתכון מכין את ההתחלה. את הסוף מחליט הגוף שלך.</b> כדי להתקלח צריך רק לסובב מתלה בהתחלה וללחוץ על הידית בסוף.</p>
-<table class="t4"><thead><tr><th scope="col">שלב</th><th scope="col">מה את עושה</th><th scope="col">מה המקלחת עושה</th></tr></thead><tbody><tr><th scope="row">המתלה</th><td data-l="מה את עושה">מסובבת את מתלה המגבת שלך.</td><td data-l="מה המקלחת עושה">יודעת מי את ומתחילה לחמם. המים הקרים הראשונים יורדים לרצפה, והאור פועם לאט.</td></tr><tr><th scope="row">מוכן</th><td data-l="מה את עושה">רואה אור יציב, נכנסת ומסתובבת פעם אחת.</td><td data-l="מה המקלחת עושה">המים עוברים למקום שלך, בחום שלך, לפי השעה והעונה.</td></tr><tr><th scope="row">רחצה</th><td data-l="מה את עושה">מתרחצת. רוצה חם יותר או פחות? מסובבת את הידית.</td><td data-l="מה המקלחת עושה">לא מקשיבה לידיים. המים לא זזים ולא נגמרים לבד.</td></tr><tr><th scope="row">היד</th><td data-l="מה את עושה">נוגעת בידית בלי ללחוץ, ואז מניחה יד על הראש, הכתף, המותן או הירך.</td><td data-l="מה המקלחת עושה">האור מתחזק: מקשיבה. אחרי כשנייה של יד נחה המים עוברים לשם ונשארים. מותן מביאה מים לגב, ירך לרגליים.</td></tr><tr><th scope="row">סבון</th><td data-l="מה את עושה">צעד קדימה.</td><td data-l="מה המקלחת עושה">המים נעצרים והאור נחלש. חזרת? אותו מקום ואותו חום.</td></tr><tr><th scope="row">סיימתי</th><td data-l="מה את עושה">לוחצת על הידית.</td><td data-l="מה המקלחת עושה">האור והמים מתחילים להיחלש יחד, במשך כדקה. אם זה במתכון שלך, הם גם מתקררים.</td></tr><tr><th scope="row">עוד רגע</th><td data-l="מה את עושה">מניחה יד על הגוף. בכל מקום שנעים, בלי לגעת קודם בידית.</td><td data-l="מה המקלחת עושה">כל עוד היד שם, המים נשארים. הורדת אותה, והם נפרדים לאט. לחיצה נוספת סוגרת מיד.</td></tr><tr><th scope="row">אחרי</th><td data-l="מה את עושה">יוצאת ישר למגבת.</td><td data-l="מה המקלחת עושה">המתלה חוזר למקומו לבד. אם היום היה אחרת פעמיים ברצף, המתכון מתעדכן.</td></tr></tbody></table></div></section>
-
-<style>
-.who{background:#fffaf1}.trio{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px;margin-top:30px}.trio div{border-top:3px solid var(--coral);padding-top:14px}.trio h3{font-size:26px}.trio p{margin-top:6px}
-.rules{margin:36px 0 0;padding:0 1.4em 0 0;max-width:75ch}.rules li{padding:7px 0}
-.t5 tbody th{width:15em}.t5 td{width:34%}
-@media(max-width:820px){.trio{grid-template-columns:1fr 1fr}}@media(max-width:700px){.t5 tbody th,.t5 td{border:0;padding:3px 0;width:auto}}@media(max-width:460px){.trio{grid-template-columns:1fr}}
-</style>
-<section class="band who"><div class="in"><h2>לכל דבר תפקיד אחד</h2>
-<div class="trio">
-<div><h3>המתלה אומר מי</h3><p>סיבוב אחד מזהה אותך ומפעיל את המקלחת. הוא גם הרשות לזכור.</p></div>
-<div><h3>הידית אומרת חום וסיום</h3><p>סיבוב: חם יותר או פחות. לחיצה: סיימתי. נגיעה: תקשיבי לי.</p></div>
-<div><h3>הגוף אומר איפה</h3><p>נגיעה בידית, ואז יד על הגוף. היד אף פעם לא משנה חום.</p></div>
-<div><h3>האור אומר מה קורה</h3><p>פועם: מתחממים. יציב: מוכן. חזק: מקשיבה. חלש: מחכה. דועך: זה הסוף.</p></div>
-</div>
-<ol class="rules">
-<li><b>לא בטוחה? לא עושה כלום.</b> עדיף לפספס בקשה מלהזיז מים בטעות.</li>
-<li><b>הידית תמיד מנצחת.</b> לחיצה בזמן הסיום סוגרת מיד.</li>
-<li><b>חום משתנה רק בידית.</b> כשחופפים, הידיים והראש זזים כל הזמן, וטעות בחום היא כווייה.</li>
-<li><b>בסיום המים לא מתחממים לבד.</b> הם יכולים רק להתקרר, ורק אם בחרת בזה קודם.</li>
-<li><b>שני אנשים במקלחת? לא מקשיבה לידיים.</b></li>
-</ol>
-</div></section>
-
-<section class="band"><div class="in"><h2>המתכון: מה נשמר ומה לא</h2>
-<p class="lead">המקלחת הראשונה היא ההגדרה: מתקלחים, והיא זוכרת. נשמר רק מה שמכין את המקלחת הבאה, ורק בעמוד עצמו.</p>
-<table class="t5"><thead><tr><th scope="col">נתון</th><th scope="col">נשמר?</th><th scope="col">למה</th></tr></thead><tbody><tr><th scope="row">מאיפה המים מתחילים</th><td data-l="נשמר?"><b>כן</b></td><td data-l="למה">כדי שלא יתחילו מהראש אם את לא אוהבת. זה המקום שבו המים היו הכי הרבה.</td></tr><tr><th scope="row">חום הרחצה</th><td data-l="נשמר?"><b>כן</b></td><td data-l="למה">כדי שיהיה מוכן כשאת נכנסת.</td></tr><tr><th scope="row">חום הסיום</th><td data-l="נשמר?"><b>כן</b></td><td data-l="למה">יש מי שאוהבת להתחיל חם ולסיים קריר.</td></tr><tr><th scope="row">בוקר או ערב, חורף או קיץ</th><td data-l="נשמר?"><b>כן</b></td><td data-l="למה">מתכון נפרד לכל אחד. בתחילת עונה המקלחת חוזרת למתכון מהשנה הקודמת. בשנה הראשונה היא עוד לומדת.</td></tr><tr><th scope="row">כמה זמן נמשך הסיום</th><td data-l="נשמר?">לא</td><td data-l="למה">אין זמן קבוע. היד מחליטה בכל פעם מחדש.</td></tr><tr><th scope="row">גובה ומקום היד</th><td data-l="נשמר?">לא. נמחקים כשיוצאים</td><td data-l="למה">צריך אותם רק כדי לכוון את המים עכשיו.</td></tr><tr><th scope="row">מתי התקלחת וכמה מים</th><td data-l="נשמר?">לא</td><td data-l="למה">בבית של משפחה זה הופך למעקב אחד אחרי השני.</td></tr><tr><th scope="row">ממוצע</th><td data-l="נשמר?">לא מחשבים</td><td data-l="למה">ממוצע בין ראש לרגליים הוא גב, וזה לא מה שאף אחד ביקש. לומדים רק ממה שחוזר.</td></tr><tr><th scope="row">שם, גיל, דופק, תמונה</th><td data-l="נשמר?">לא נאספים</td><td data-l="למה">לא נחוצים כדי להביא מים למקום הנכון.</td></tr></tbody></table></div></section>
-
-<section class="band cases"><div class="in"><h2>בית של משפחה, וימים שלא הולכים לפי התוכנית</h2>
-<table class="t2"><thead><tr><th scope="col">מה קורה אם…</th><th scope="col">התשובה</th></tr></thead><tbody><tr><th scope="row">באה אורחת</th><td data-l="התשובה">לוחצת על הידית במקום לסובב מתלה. המים מתחילים בכתפיים, ב־⁦38°⁩, ושום דבר לא נשמר.</td></tr><tr><th scope="row">היום בא לי משהו אחר</th><td data-l="התשובה">יד על הגוף משנה מקום, הידית משנה חום. המתכון מתעדכן רק אם זה קורה פעמיים ברצף.</td></tr><tr><th scope="row">היום לא נחשב</th><td data-l="התשובה">מסובבת את המתלה לצד השני ביציאה. המקלחת הזו לא משנה את המתכון.</td></tr><tr><th scope="row">אני ממהרת</th><td data-l="התשובה">שתי לחיצות על הידית: סיימתי, ולסגור מיד.</td></tr><tr><th scope="row">לשתיים בבית יש אותו גובה</th><td data-l="התשובה">אין בעיה. המתלה מזהה, לא הגובה.</td></tr><tr><th scope="row">סובבתי מתלה של מישהו אחר</th><td data-l="התשובה">המים יתחילו במתכון שלו. הידית והיד מתקנות, ופעם אחת לא משנה לו כלום.</td></tr><tr><th scope="row">ילד מתקלח</th><td data-l="התשובה">העמוד מכוון לגובה שלו, ולחום יש מגבלה בברז עצמו. קטנים מתקלחים עם הטוש הידני ועם מבוגר.</td></tr><tr><th scope="row">ילד סובב מתלה סתם</th><td data-l="התשובה">אם אף אחד לא נכנס תוך שלוש דקות, המים נסגרים.</td></tr><tr><th scope="row">יצאתי בלי ללחוץ</th><td data-l="התשובה">המים נעצרים מיד, ונסגרים אחרי דקה.</td></tr><tr><th scope="row">שניים יחד</th><td data-l="התשובה">המקלחת לא מנחשת של מי היד. המים נשארים במקום, והידית עובדת כרגיל.</td></tr><tr><th scope="row">מתרחצים בישיבה</th><td data-l="התשובה">הכיוון יורד. אין צעד קדימה: שתי לחיצות עוצרות, ולחיצה מחזירה לאותו מקום ולאותו חום. לרגליים יש טוש ידני.</td></tr><tr><th scope="row">קשה להרים יד</th><td data-l="התשובה">הסיום קורה גם בלי יד. לשינוי מקום מספיקה יד על המותן או טוש ידני.</td></tr><tr><th scope="row">הפסקת חשמל</th><td data-l="התשובה">ברז ידני קטן ליד הידית פותח את הכתפיים. בלי מתכון ובלי סיום הדרגתי.</td></tr><tr><th scope="row">אני רוצה שישכחו אותי</th><td data-l="התשובה">מסובבת את המתלה לצד השני ומחזיקה. המתכון של המתלה הזה נמחק.</td></tr></tbody></table></div></section>
-
-<style>
-.parts{background:var(--deep);color:#fff}.parts dl{display:grid;grid-template-columns:1fr 1fr;gap:0 clamp(24px,5vw,72px);margin:28px 0 0}
-.parts dl div{padding:16px 0;border-top:1px solid #2f6069}.parts dt{font-weight:700;font-size:20px}.parts dd{margin:4px 0 0;color:#c9dfe2}
-.truth .g{display:grid;grid-template-columns:1fr 1fr;gap:clamp(24px,5vw,72px);margin-top:28px}
-.truth ul{margin:12px 0 0;padding:0;list-style:none}.truth li{padding:12px 0;border-top:1px solid var(--line)}
-.ask{background:var(--coral);color:#fff}.ask ul{margin:24px 0 0;padding:0;list-style:none;font-size:clamp(20px,2.4vw,26px);line-height:1.35;font-weight:600}.ask li{padding:14px 0;border-top:1px solid #f0a593}
-@media(max-width:700px){.truth .g,.parts dl{grid-template-columns:1fr}}
-</style>
-<section class="band parts"><div class="in"><h2>מה הורדנו, ולמה</h2>
-<dl>
-<div><dt>אפליקציה</dt><dd>המקלחת הראשונה היא ההגדרה. בבית של משפחה אפליקציה גם יוצרת חשבונות ומנהל.</dd></div>
-<div><dt>זיהוי לפי גובה</dt><dd>אם ובת באותו גובה היו מקבלות את המקלחת אחת של השנייה. הגובה משמש רק לכיוון המים.</dd></div>
-<div><dt>מצלמה</dt><dd>אין. חיישן מרחק שלא יוצר תמונה, בראש העמוד, מול הגב. לכן ארבעת המקומות הם כאלה שרואים גם מאחור: ראש, כתף, מותן וירך. יד על הבטן הוא לא יראה.</dd></div>
-<div><dt>הקשבה לידיים כל הזמן</dt><dd>ניסינו במקלחת אמיתית: הידיים בתנועה בלי הפסקה, והמים היו משתגעים. לכן מבקשים הקשבה קודם.</dd></div>
-<div><dt>חום ביד או בתנועת ראש</dt><dd>קורה בטעות בכל חפיפה. ידית מסתובבת ברורה ובטוחה יותר.</dd></div>
-<div><dt>יומן</dt><dd>לוח הפגישות נשאר בחוץ. השעה והעונה מספיקות.</dd></div>
-<div><dt>דופק ומשקל</dt><dd>מים חמים מעלים דופק בעצמם, ולכן המדידה במקלחת מטעה.</dd></div>
-<div><dt>אור צבעוני ועמעום החדר</dt><dd>אורות מתחלפים כבר קיימים, והם קישוט. עמעום החדר מסוכן על רצפה רטובה.</dd></div>
-</dl></div></section>
-
-<section class="band truth"><div class="in"><h2>איפה יש חידוש, ומה כבר קיים</h2>
-<div class="g">
-<div><h3>כבר קיים</h3><ul>
-<li><a href="https://www.moen.com/press-room/press-releases/us-20230103-5-smart-shower">Moen: פרופילים אישיים עם יציאות, חום וטיימר</a>, מוגדרים באפליקציה</li>
-<li><a href="https://patents.justia.com/patent/11314215">פטנט: רצף מקלחת לפי זהות והיסטוריה</a></li>
-<li><a href="https://www.quickcompany.in/patents/202414099803-6883">פטנט: הקלטה של מהלך המקלחת</a></li>
-<li><a href="https://red-dot.org/project/hansgrohe-raintunes-46504">hansgrohe RainTunes: תרחישים מוכנים של מים, חום ואור</a></li>
-<li><a href="https://patents.google.com/patent/US20020007510A1/en">פטנט: מים שנעצרים כשזזים הצידה</a></li>
-<li><a href="https://arxiv.org/abs/2612.12365">מחקר מדצמבר 2026: כף יד שמכוונת ראש טוש, עם מצלמה</a></li>
-<li><a href="https://dl.acm.org/doi/pdf/10.1145/2676467.2676514">מגע בגוף שלי כדי לומר "כאן"</a>, במערכת מידע בריאותי</li></ul></div>
-<div><h3>מה אנחנו מציעות</h3><ul>
-<li><b>דרך תקשורת מתחום אחר, במקלחת.</b> במקום ללמוד איזה כפתור שייך לאיזה פתח, מראים על הגוף.</li>
-<li><b>סיום בלי שעון.</b> תוכנית נגמרת כשהזמן שלה נגמר. כאן המים נשארים כל עוד היד שם.</li>
-<li><b>מתלה המגבת כזהות וכהסכמה.</b> חפץ בלי שם ובלי חשבון.</li>
-<li>הטכנולוגיה לא חדשה, ולא טוענות שהיא חדשה. החידוש הוא בשימוש.</li>
-<li>בחיפוש קצר לא מצאנו מקלחת שעובדת כך. זו לא הוכחה שאין.</li></ul></div>
-</div>
-<div class="g" style="margin-top:48px">
-<div><h3>נשען על מקורות</h3><ul>
-<li>אפשר לגעת בגוף עצמו כממשק, גם בלי להסתכל: <a href="https://www.microsoft.com/en-us/research/wp-content/uploads/2016/11/p111-harrison.pdf">מחקר Skinput</a>.</li>
-<li>הסוף משפיע על הזיכרון של חוויה שלמה: <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12392854/">כלל השיא והסוף</a>. הניסויים שם היו על חוויות לא נעימות, ולכן זו השאלה.</li>
-<li>מים חמימים שעה עד שעתיים לפני השינה קיצרו את זמן ההירדמות: <a href="https://pubmed.ncbi.nlm.nih.gov/31102877/">סקירת מחקרים</a>.</li>
-<li>הגוף כמפת חישה: מחקר הרקע שלנו.</li>
-<li>תצפית ראשונה, מקלחת אחת של אחת מאיתנו: הידיים היו בתנועה כל הרחצה, בסוף נשארה ליהנות עוד קצת, ושיחקה עם הידית לכיוון קריר. מכאן באו ההקשבה לפי בקשה וחום הסיום.</li></ul></div>
-<div><h3>עוד השערה, ואיך בודקים בשיחה</h3><ul>
-<li><b>קשה לסיים מקלחת בערב.</b> "ספרי לי על הדקה האחרונה במקלחת של אתמול."</li>
-<li><b>יד על הגוף בסיום מרגישה טבעית.</b> מבקשים לנסות במקלחת הבאה, ושואלים מתי זה נעשה מלאכותי.</li>
-<li><b>מותן אומרת גב.</b> זה הכלל הכי פחות טבעי. בודקים אם מנחשים אותו.</li>
-<li><b>מתכון אחד לשעה ולעונה מספיק.</b> שואלים מה עוד היו רוצות שהמקלחת תזכור.</li>
-<li><b>חיישן בלי מצלמה מקובל.</b> שואלים מה היו רוצות לדעת עליו לפני שמתקינים.</li>
-<li><b>החיישן מזהה יד מאחור, מתחת למים ובאדים.</b> הכתף היא המקום הקשה ביותר. שאלה למהנדס. זה הסיכון הטכני הגדול ביותר.</li></ul></div>
+<section class="band brief"><div class="in"><h2>עוד רגע, בקצרה</h2><div class="g">
+<div><h3>מה זה</h3><p>מקלחת ביתית שזוכרת איך כל אחד בבית אוהב להתקלח, ומכינה לו את זה עוד לפני שנכנס. בסוף היא לא נסגרת בבת אחת, אלא נחלשת לאט. החלקים: מתלה מגבת לכל אחד בבית, עמוד שממנו יוצאים המים, ועל קיר הצד ידית, ומעליה חיישן מרחק (לא מצלמה).</p></div>
+<div><h3>למי זה מיועד</h3><p>לבית שבו כמה אנשים חולקים מקלחת אחת, ובמיוחד למי שמתקלחת בסוף היום וקשה לה לצאת מהמים.</p></div>
+<div><h3>מה זה פותר</h3><p>היום כל מקלחת מתחילה מאפס: מחכים למים, מחפשים את החום, ומתקנים אחרי מי שהיה קודם. והיא נגמרת בבת אחת: מים חמים, ואז כלום.</p></div>
+<div><h3>מה חדש</h3><p><b>הגוף הוא הדרך לשנות.</b> התוכנית רצה לבד, ורק כשרוצים משהו אחר מניחים יד על הגוף והמים באים לשם. <b>הסיום הוא חלק מהמקלחת:</b> גל שעולה לאורך הגוף, נשאר על הראש או הכתפיים, ונחלש לאט. הזיהוי הוא מתלה מגבת, בלי אפליקציה ובלי מצלמה.</p></div>
 </div></div></section>
 
-<section class="band ask"><div class="in"><h2>שלוש החלטות לפגישה</h2><ul>
-<li>האם שימוש חדש בטכנולוגיה קיימת הוא חידוש מספק לקורס?</li>
-<li>האם נכון שהגוף משנה והמתכון מכין, או שהגוף צריך להוביל את כל המקלחת?</li>
-<li>המשתמשת הראשית היא מי שמתקלחת בערב בבית משותף ומתקשה לסיים. האם זה ממוקד מספיק?</li>
-</ul></div></section>
+<section class="band flow"><div class="in"><h2>מה קורה, מההתחלה ועד הסוף</h2>
+<table><thead><tr><th scope="col">שלב</th><th scope="col">מה עושים</th><th scope="col">מה המקלחת עושה</th></tr></thead><tbody><tr><th scope="row">המתלה</th><td data-l="מה עושים">מסובבים את מתלה המגבת האישי.</td><td data-l="מה המקלחת עושה">מזהה מי נכנס ומתחילה לחמם מים. טבעת סביב המתלה פועמת בכחול: עוד מתחמם.</td></tr><tr><th scope="row">מוכן</th><td data-l="מה עושים">הטבעת נעשית כתומה ויציבה: המים חמים. נכנסים, ולא נוגעים בכלום.</td><td data-l="מה המקלחת עושה">המים מתחילים ברגליים, כדי שהגוף יתרגל. משם מתחילה התוכנית של האדם הזה, לפי השעה והעונה.</td></tr><tr><th scope="row">רחצה</th><td data-l="מה עושים">מתרחצים כרגיל.</td><td data-l="מה המקלחת עושה">מריצה את התוכנית לבד: למשל ראש, ואחר כך גב. החיישן לא מגיב לתנועות הידיים.</td></tr><tr><th scope="row">היד</th><td data-l="מה עושים"><b>רק אם רוצים לשנות את התוכנית.</b> מקרבים יד לחיישן, ואז מניחים אותה על הראש, הכתף, המותן או הירך.</td><td data-l="מה המקלחת עושה">החיישן מתעורר, והמים הולכים למקום של היד. מותן מביאה מים לגב, וירך לרגליים.</td></tr><tr><th scope="row">סבון וחזרה</th><td data-l="מה עושים">צעד קדימה, ואחר כך חזרה למקום.</td><td data-l="מה המקלחת עושה">עוצרת את המים, ומחזירה אותם לאותו מקום ולאותו חום.</td></tr><tr><th scope="row">סיימתי</th><td data-l="מה עושים">לוחצים על הידית. בדרך כלל זו הנגיעה היחידה בה.</td><td data-l="מה המקלחת עושה">מתחילה את הסיום. עד הלחיצה הזו המים לא נגמרים לבד.</td></tr><tr><th scope="row">עוד רגע</th><td data-l="מה עושים">לא עושים כלום. רוצים להישאר? מניחים יד על הגוף. רוצים לצאת מיד? לוחצים שוב.</td><td data-l="מה המקלחת עושה">גל של מים עולה מהרגליים עד למקום שבו אוהבים לסיים, הראש או הכתפיים. שם הוא נשאר, ונחלש לאט יחד עם האור.</td></tr><tr><th scope="row">אחרי</th><td data-l="מה עושים">יוצאים ולוקחים את המגבת.</td><td data-l="מה המקלחת עושה">כשהמגבת יורדת, המתלה חוזר למקומו. מה שחזר על עצמו פעמיים ברצף נכנס לתוכנית.</td></tr></tbody></table></div></section>
+
+<section class="band know"><div class="in g"><div><h2>התוכנית: מה היא זוכרת</h2><ul><li>מאיפה באים המים, ובאיזה סדר.</li><li>כמה זמן נמשך כל שלב, ובאיזה חום.</li><li>איך מסיימים: איפה, באיזה חום וכמה זמן.</li></ul>
+<p>תוכנית נפרדת לכל אחד, לבוקר ולערב, לקיץ ולחורף. המקלחת הראשונה היא ההגדרה. אחר כך היא לומדת ממה שחוזר על עצמו.</p>
+<p>היא לא יודעת שם ולא מצלמת. התוכנית נשארת במקלחת עצמה.</p></div>
+<div><h2>ואם…</h2><dl><dt>באה אורחת</dt><dd>מסובבת את מתלה האורחים. המים מתחילים בכתפיים, ושום דבר לא נשמר.</dd><dt>היום בא לי אחרת</dt><dd>מניחים יד על הגוף. חום משנים בסיבוב הידית. התוכנית משתנה רק אם זה חוזר פעמיים ברצף. ביציאה אפשר גם לסובב את המתלה לצד השני: היום לא נחשב.</dd><dt>מתקלחים בישיבה</dt><dd>המים מתכוונים לגובה של מי שיושב.</dd></dl></div></div></section>
+
+<section class="band open"><div class="in"><h2>מה כבר קיים, ומה עוד צריך לבדוק</h2>
+<p><a href="https://www.moen.com/press-room/press-releases/us-20230103-5-smart-shower">מקלחות עם פרופילים אישיים</a>, <a href="https://red-dot.org/project/hansgrohe-raintunes-46504">תרחישים מוכנים של מים ואור</a> ו<a href="https://arxiv.org/abs/2612.12365">שליטה בטוש בתנועות יד</a> כבר קיימים. גם <a href="https://dl.acm.org/doi/pdf/10.1145/2676467.2676514">מגע בגוף כדי לומר "כאן"</a> קיים, במערכת מידע בריאותי. החידוש הוא בשימוש: בחיפוש קצר לא מצאנו מקלחת שבה נוגעים בגוף כדי להביא לשם מים.</p>
+<p>שני דברים עוד פתוחים: האם אנשים שונים ירצו סיום כזה, והאם חיישן מרחק בקיר הצד יזהה יד על הגוף מתחת למים. את הראשון בודקים בשיחות, ואת השני עם מהנדס.</p></div></section>
 </main>
 <script src="body.js"></script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
