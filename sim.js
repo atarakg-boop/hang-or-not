@@ -15,13 +15,13 @@ const TALL={a:1.66,b:1.8,c:1.56,guest:1.63},HN={a:0,b:1,c:2,guest:3};
 const WHEN={morn:'בבוקר',eve:'בערב'},SEA={win:'בחורף',sum:'בקיץ'};
 /* the program on each hook, per part of day and season.
    p = places in order with minutes, w = heat. fz,e,d = place, heat and minutes of the ending */
-const MEM={a:{eve_win:{p:[[0,3],[2,4]],w:40,fz:0,e:36,d:1},morn_win:{p:[[1,4]],w:39,fz:1,e:39,d:.5},eve_sum:{p:[[0,2],[2,2]],w:37,fz:1,e:30,d:1}},b:{eve_win:{p:[[1,2],[2,5]],w:41,fz:1,e:41,d:1.5}},c:{}},PEND={};
+const MEM={a:{eve_win:{p:[[0,3],[2,4]],w:40,fz:0,e:36,d:1},morn_win:{p:[[1,4]],w:39,fz:1,e:39,d:.5},eve_sum:{p:[[0,2],[2,2]],w:37,fz:1,e:30,d:1}},b:{eve_win:{p:[[1,2],[2,5]],w:41,fz:2,e:41,d:1.5}},c:{}},PEND={};
 const st={who:'a',time:'eve',sea:'win',pose:'stand',wall:false};
 const slot=()=>st.time+'_'+st.sea,guest=()=>st.who==='guest',own=()=>guest()?null:MEM[st.who][slot()]||null;
 /* no recipe for this season yet: borrow the one from the other season */
 const mem=()=>guest()?null:own()||MEM[st.who][st.time+(st.sea==='win'?'_sum':'_win')]||null,day1=()=>st.time!=='eve';
 const usable=i=>!(st.pose==='seat'&&i===3);
-const ST=[{n:'המתלה',d:7},{n:'מוכן',d:11},{n:'רחצה',d:12},{n:'היד',d:9},{n:'סבון',d:6},{n:'חזרה',d:4},{n:'סיימתי',d:6},{n:'עוד רגע',d:17},{n:'אחרי',d:10}];
+const ST=[{n:'המתלה',d:7},{n:'מוכן',d:11},{n:'רחצה',d:12},{n:'הגוף',f:'הגוף כממשק',d:9},{n:'סבון',d:6},{n:'חזרה',d:4},{n:'סיימתי',d:6},{n:'עוד רגע',d:17},{n:'אחרי',d:10}];
 let acc=0;for(const x of ST){x.a=acc;acc+=x.d;x.b=acc}
 const END=acc,A=i=>ST[i]?ST[i].a:END;
 /* focus: the one place the water is on. seq: today's places in order, si: which one is on now, sec: seconds in each */
@@ -29,7 +29,7 @@ let focus=1,seq=[[1,0]],si=0,sec=[0],heatW=38,heatE=38,dur=1,cooled=0,handZ=1,ha
 const ASK=A(3)+.6,NEXT=A(2)+6,LAND=2.3,OPEN=A(1)+9;
 /* every shower opens at the feet, and every ending climbs from the feet up. it settles on the place in the program and slowly weakens. no hand needed */
 const fade=t=>{const x=clamp((t-A(7)-6.6)/9.8);return 1-x*(.4+.6*x)};
-function wave(u){const b=(a,z)=>ss(a,a+.7,u)*(1-ss(z,z+1,u));return[0,b(2.9,5),b(1.5,3.6),st.pose==='seat'?0:b(.1,2.2)]}
+function wave(u){const b=(a,z)=>ss(a,a+.7,u)*(1-ss(z,z+1,u));const top=[3,2,1,0][focus];return[0,top<2?0:b(2.9,5),top<1?0:b(1.5,3.6),st.pose==='seat'?0:b(.1,2.2)]}
 const late=()=>st.pose==='seat'?1.1:0;
 function on(t){
   let w=ss(A(1)+6+late(),A(1)+6.7+late(),t);
@@ -42,7 +42,7 @@ const pre=t=>win(go0()+.3,A(1)+4.2,t,.4);
 /* the light: slow pulse = warming, steady = ready, brighter = listening, low = waiting, fading = the end */
 const hears=()=>frozen?1:win(listenAt+.4,Math.max(listenAt+1.2,handAt+2),clock,.4);
 const light=t=>t<A(1)-.6?ss(go0(),go0()+.6,t)*(.5+.3*Math.sin(clock*3)):t>A(7)?(t>=A(8)?0:.85*fade(t)):.72*(1-(st.pose==='seat'?0:.6*ss(A(4)+.6,A(4)+1.4,t)*(1-ss(A(5)+1,A(5)+1.6,t))))+.4*hears();
-const flow=t=>{let f=[0,0,0,0];if(t>A(7)&&t<A(8)-.3){const u=t-A(7);f=wave(u);f[focus]=Math.max(f[focus],ss(4.4,5.4,u)*on(t))}else f[focus]=on(t);if(pre(t)>0)f[3]=.5*pre(t);return f};
+const flow=t=>{let f=[0,0,0,0];if(t>A(7)&&t<A(8)-.3){const u=t-A(7);f=wave(u);f[focus]=Math.max(f[focus],ss(...[[4.4,5.4],[2.9,3.6],[1.5,2.2],[.1,.8]][focus],u)*on(t))}else f[focus]=on(t);if(pre(t)>0)f[3]=.5*pre(t);return f};
 const heat=t=>t>A(7)?mix(heatW,heatE,cooled=Math.max(cooled,ss(A(7)+1,A(7)+11,t))):heatW;
 const demo=()=>focus===1?2:1;
 const opening=()=>st.pose!=='seat';
@@ -288,10 +288,10 @@ const jump=(x,keep)=>{if(!keep)replay(x);t=x;free=false;play(true);cur=-1;sync()
 function seg(id,o,k){$(id).innerHTML=o.map(([v,l])=>`<button type="button" data-v="${v}">${l}</button>`).join('');$(id).onclick=e=>{const b=e.target.closest('button');if(!b)return;st[k]=b.dataset.v;if(k==='pose'){if(!usable(focus))focus=1;seq=seq.map(([z,d])=>[usable(z)?z:1,d]);cur=-1;sync()}else jump(0)}}
 seg('who',WHO,'who');seg('time',[['morn','בוקר'],['eve','ערב']],'time');seg('sea',[['win','חורף'],['sum','קיץ']],'sea');seg('pose',[['stand','בעמידה'],['seat','בישיבה']],'pose');
 $('hand').innerHTML=HAND.map((h,i)=>`<button type="button" data-v="${i}">${h}</button>`).join('');
-/* washing: first the hand goes near the sensor, then rests on the body. ending: the shower already listens */
+/* washing: first the hand goes near the sensor, then rests on the body. the same in the ending */
 function place(z,now){handZ=z;moved=false;if(now)handAt=clock;else{listenAt=clock;handAt=clock+1.35}}
 $('hand').onclick=e=>{const b=e.target.closest('button');if(!b)return;const z=+b.dataset.v;mine=true;
-  if(stage()===7){place(z,true);dur=Math.min(3,dur+.5);t=A(7)+6.3;hold=clock+4.4}else{place(z);hold=clock+7}play(true);cur=-1;sync()};
+  place(z);if(stage()===7){dur=Math.min(3,dur+.5);hold=clock+6}else hold=clock+7;play(true);cur=-1;sync()};
 $('step').onclick=()=>jump(stage()===4?A(5)+.02:A(4)+.05,true);
 $('press').onclick=()=>{if(stage()===7){if(t<A(7)+11)dur=Math.max(.5,dur-.5);tapAt=clock;closeAt=clock+1;play(true)}else{hold=0;jump(A(6)+.6,true)}};
 const turn=d=>{tapAt=clock;if(stage()===7)heatE=clamp(heatE+d,24,42);else{heatW=clamp(heatW+d,24,42);heatE=Math.min(heatE,heatW)}hold=Math.max(hold,clock+1.6);play(true);cur=-1;sync()};
@@ -319,10 +319,10 @@ function sync(){for(const k of['who','time','sea','pose'])for(const b of $(k).ch
   const i=stage(),wet=(i===1&&t>OPEN+.3)||i===2||i===3||(i===4&&st.pose==='seat')||(i===5&&t>A(5)+1.2);for(const b of $('hand').children){const z=+b.dataset.v;b.disabled=!usable(z)||!(wet||i===7);b.setAttribute('aria-pressed',z===focus&&on(t)>.05)}
   $('step').textContent=i===4?'לחזור למים':'צעד קדימה';$('step').disabled=st.pose==='seat'||!(wet||i===4);$('press').textContent=i===7?'לסגור מיד':'סיימתי';$('press').disabled=!(wet||i===4||i===7);$('cool').disabled=$('warm').disabled=!(wet||i===7);
   $('deg').textContent=Math.round(heat(t))+'°';
-  $('ask').textContent=i<1?'המים מתחממים':i===8?'המקלחת הסתיימה':i===7?'רוצה עוד רגע? יד על:':i===6?'לוחצת על הידית':'רוצה לשנות? יד לחיישן, ואז על:';
+  $('ask').textContent=i<1?'המים מתחממים':i===8?'המקלחת הסתיימה':i===7?'סיום אחר היום? יד לחיישן, ואז על:':i===6?'לוחצת על הידית':'הגוף כממשק: יד לחיישן, ואז על:';
   const f=$('forget');f.hidden=guest();f.textContent=i===8&&snapM?'היום לא נחשב':'שכחי אותי';const m=mem();
   $('hab').innerHTML=note?note:guest()?'לא יישמר כלום.':m?`${own()?'':'תוכנית מהעונה השנייה. '}חום: <b>⁦${m.w}°⁩</b> ברחצה, <b>⁦${m.e}°⁩</b> בסיום.`:'עוד אין תוכנית. המקלחת הזו תהיה ההגדרה.';
-  $('prog').innerHTML=`<b>${guest()?'אורחים, בלי תוכנית':m?`התוכנית שלה ${WHEN[st.time]} ${SEA[st.sea]}`:'פעם ראשונה: מקליטה'}</b>`+(opening()?`<span${i===1&&t<OPEN&&on(t)>.05?' class="on"':''}>רגליים</span>`:'')+seq.map(([z,d],n)=>`<span${n===si&&t>=OPEN&&i<7&&on(t)>.05?' class="on"':''}>${m&&m.p[n]&&usable(m.p[n][0])&&m.p[n][0]!==z?'היום: ':''}${Z[z]}${d?` ${d} דק׳`:''}</span>`).join('')+`<span${i===7?' class="on"':''}>סיום: גל עד ה${Z[i===7?focus:m&&usable(m.fz)?m.fz:1]}</span>`}
+  $('prog').innerHTML=`<b>${guest()?'אורחים, בלי תוכנית':m?`התוכנית שלה ${WHEN[st.time]} ${SEA[st.sea]}`:'פעם ראשונה: מקליטה'}</b>`+(opening()?`<span${i===1&&t<OPEN&&on(t)>.05?' class="on"':''}>רגליים</span>`:'')+seq.map(([z,d],n)=>`<span${n===si&&t>=OPEN&&i<7&&on(t)>.05?' class="on"':''}>${m&&m.p[n]&&usable(m.p[n][0])&&m.p[n][0]!==z?'היום: ':''}${Z[z]}${d?` ${d} דק׳`:''}</span>`).join('')+`<span${i===7?' class="on"':''}>${m&&i===7&&t>A(7)+.1&&focus!==m.fz?'היום, סיום':m?'הסיום שלה':'סיום'}: גל עד ה${Z[i===7?focus:m&&usable(m.fz)?m.fz:1]}, ⁦${i===7?heatE:m?m.e:heatE}°⁩</span>`}
 function text(i){const G=guest(),seat=st.pose==='seat',L=Z[focus],m=mem();let p='',q='';
   if(i===0){p=G?'האורחת מסובבת את המתלה של האורחים.':'מסובבת את מתלה המגבת שלה. זה גם "זו אני" וגם "אפשר להתחיל".';q='המים הקרים יורדים לרצפה. הטבעת על המתלה פועמת בכחול: עוד מתחמם. היא מחכה בחוץ, יבשה.'}
   if(i===1){p='הטבעת והאור הפכו לכתום ויציבים: המים חמים. נכנסת, ולא נוגעת בכלום.';q=`המים מתחילים ${seat?'':'ברגליים, כדי שהגוף יתרגל, ואז עולים. '}${seat?`ב${Z[seq[0][0]]}`:m?`משם מתחילה התוכנית שלה`:`${G?'אין תוכנית':'פעם ראשונה'}, ולכן משם לכתפיים`}, ⁦${heatW}°⁩.`}
@@ -331,9 +331,9 @@ function text(i){const G=guest(),seat=st.pose==='seat',L=Z[focus],m=mem();let p=
   if(i===4){p=seat?'בישיבה אין צעד קדימה. מסתבנים עם המים, או מזיזים אותם לגב.':'צעד קדימה, והמים נעצרים. זו הפסקה, לא סיום.';q=seat?'ממשיכה כרגיל.':'האור נשאר חלש: מחכה לה.'}
   if(i===5){p=seat?'ממשיכה להתרחץ.':'חוזרת מתחת לטוש.';q=`אותו מקום ואותו חום: ${L}, ⁦${heatW}°⁩.`}
   if(i===6){p='סיימה להתרחץ. לוחצת על הידית. בדרך כלל זו הנגיעה היחידה בה.';q='עד הלחיצה הזו המים לא נגמרים לבד.'}
-  if(i===7){p=`גל של מים עולה מהרגליים עד ה${L}, נשאר שם, ונחלש לאט. לא צריך לעשות כלום.`;q=`${heatE<heatW?`מתקררת עד ⁦${heatE}°⁩`:`⁦${heatE}°⁩`}, ${mins(dur)}. רוצה עוד רגע? יד על הגוף מחזירה את המים.`}
+  if(i===7){p=`${m?'הסיום שלה':'סיום רגיל'}: גל עולה מהרגליים עד ה${L}, נשאר שם, ונחלש לאט. לא צריך לעשות כלום.`;q=`${m?'לכל אחד בבית יש סיום משלו':'בלי תוכנית, מסיימים בכתפיים'}: ${heatE<heatW?`מתקרר עד ⁦${heatE}°⁩`:`נשאר ⁦${heatE}°⁩`}, ${mins(dur)}. רוצה אחרת היום? יד לחיישן, ואז על הגוף.`}
   if(i===8){p='יוצאת ולוקחת את המגבת שלה. ברגע שהמגבת יורדת, המתלה חוזר למקומו.';q=note||'בודקת אם יש מה לעדכן בתוכנית.'}
-  $('t').textContent=ST[i].n;$('p').textContent=p;$('m').innerHTML='<b>המקלחת:</b> '+q;
+  $('t').textContent=ST[i].f||ST[i].n;$('p').textContent=p;$('m').innerHTML='<b>המקלחת:</b> '+q;
   [...$('marks').children].forEach((b,k)=>k===i?b.setAttribute('aria-current','step'):b.removeAttribute('aria-current'));sync()}
 
 /* name tags that follow the parts */
@@ -364,11 +364,11 @@ function step(dt,snap){
   if(closeAt&&clock>closeAt){closeAt=0;t=A(8)+.02}
   if(!saved&&t>=A(8)+.2){learn();cur=-1}
   if(t>=END){t=END;play(false)}}
- if(!moved&&clock-handAt>.95){moved=true;if(t<A(7))change(handZ);else focus=handZ;cur=-1}
+ if(!moved&&clock-handAt>.95){moved=true;if(t<A(7))change(handZ);else{focus=handZ;t=A(7)+6.3}cur=-1}
  let i=stage();if(i!==cur){cur=i;text(i)}else if((clock*4|0)!==((clock-dt)*4|0))sync();
  $('seek').value=t/END*1000;
  const ft=flow(t),kf=snap?1:1-Math.exp(-dt*3.2);ft.forEach((x,k)=>fs[k]+=(x-fs[k])*kf);const f=fs,sum=f.reduce((a,b)=>a+b)/4;U.uF.value.set(...f);U.uT.value=clock;
- const P=person(t);halo.position.copy(handW);halo.material.opacity=hw*.9;halo.scale.setScalar(.17+.05*Math.sin(clock*5));eye.material.emissiveIntensity=Math.max(hears(),t>A(7)&&t<A(8)?.8:0)*1.8;foamUp(P.soap*1.0+(t>A(5)&&t<A(5)+2&&st.pose!=='seat'?1-ss(A(5)+1.2,A(5)+2.4,t):0)*(1-P.soap));
+ const P=person(t);halo.position.copy(handW);halo.material.opacity=hw*.9;halo.scale.setScalar(.17+.05*Math.sin(clock*5));eye.material.emissiveIntensity=hears()*1.8;foamUp(P.soap*1.0+(t>A(5)&&t<A(5)+2&&st.pose!=='seat'?1-ss(A(5)+1.2,A(5)+2.4,t):0)*(1-P.soap));
  const seat=P.seat;WU.uB.value=Math.max(-.12,bodyX);WU.uH.value=headTop+.012;WU.uHX.value=CX+.575;const rw=rows(seat>.5,TALL[st.who]);WU.uY.value.set(OY[rw[0]],OY[rw[1]],OY[Math.max(0,rw[2])],OY[Math.max(0,rw[3])]);const warm=pre(t)>0;WU.uP.value=warm?1:0;if(warm)WU.uY.value.z=WU.uY.value.w=OY[7];const chill=clamp((37-heat(t))/9);WU.uC.value.copy(cW).lerp(cC,chill);
  const k=snap?1:1-Math.exp(-dt*3);wet+=((t>A(1)+6.2&&t<END?1:0)-wet)*k*.5;U.uWet.value=wet;haze+=(Math.min(1,sum*3)*(1-.8*chill)-haze)*(snap?1:1-Math.exp(-dt*.8));
  wa+=((st.wall?1:0)-wa)*k;U.uMap.value=wa;lw.material.opacity=1-.88*wa;lw.material.depthWrite=wa<.5;back.visible=wa>.02;
