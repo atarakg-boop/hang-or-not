@@ -1,672 +1,176 @@
 <!DOCTYPE html>
 <html lang="he" dir="rtl">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>לתלות כביסה?</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500&display=swap" rel="stylesheet">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>עוד רגע</title>
+<meta name="claude:search" content="הדמיה תלת־ממדית אינטראקטיבית של קונספט למקלחת ביתית. מתלה מגבת מזהה ומפעיל, מתכון אישי לפי שעה ועונה, יד על הגוף מעבירה את המים, וסיום הדרגתי שהגוף מוביל. כולל התהליך המלא, חוקיות, מקרי קצה, מה קיים ומה חדש. Interactive 3D shower concept simulation, full process, rules and edge cases.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700;800&display=swap">
 <style>
-  :root { --ink: #26313a; }
-  html, body { margin: 0; height: 100%; overflow: hidden; background: #9fb2c2; font-family: 'Heebo', sans-serif; }
-  canvas { display: block; }
-  #hud { position: fixed; top: 4vh; right: 4vw; color: var(--ink); pointer-events: none; max-width: 72vw; transition: color 1.5s; }
-  #est { font-size: clamp(14px, 1.3vw, 22px); font-weight: 300; letter-spacing: .02em; opacity: .85; }
-  #verdict { font-size: clamp(30px, 3.8vw, 68px); font-weight: 500; line-height: 1.1; margin: .1em 0 .3em; }
-  #place, #compare { font-size: clamp(14px, 1.3vw, 22px); font-weight: 300; transition: opacity .8s; }
-  body.idle #place, body.idle #compare { opacity: 0; }
-  #ctrl { position: fixed; left: 50%; bottom: 3vh; transform: translateX(-50%); width: min(880px, 86vw);
-          display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; align-items: center;
-          padding: 14px 20px; border-radius: 14px; background: rgba(255,255,255,.55); backdrop-filter: blur(6px);
-          color: #26313a; font-size: 14px; transition: opacity .8s; }
-  #ctrl.hidden { opacity: 0; pointer-events: none; }
-  #ctrl input[type=range] { width: 100%; accent-color: #26313a; }
-  #row-top { grid-column: 1 / -1; display: flex; align-items: center; gap: 12px; }
-  #mode { padding: 2px 10px; border-radius: 99px; background: #26313a; color: #fff; font-size: 12px; }
-  #mode.avg { background: transparent; color: #26313a; border: 1px solid #26313a; }
-  #when { font-weight: 500; }
-  #nowBtn { margin-inline-start: auto; font: inherit; padding: 4px 14px; border-radius: 8px; border: 1px solid #26313a; background: transparent; cursor: pointer; }
-  #status { position: fixed; top: 1.5vh; left: 2vw; color: var(--ink); opacity: .45; font-size: 11px; font-family: monospace; direction: ltr; pointer-events: none; }
-  #enter { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(30,40,50,.35); color: #fff; font-size: clamp(20px, 2.4vw, 36px); font-weight: 300; cursor: pointer; z-index: 5; }
-  body.idle { cursor: none; }
+:root{--deep:#0d3137;--deep2:#164750;--plaster:#efe5d6;--ink:#12292d;--soft:#465a5d;--coral:#d9482b;--water:#8fd0da;--line:#cdbfa9}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color-scheme:light;background:var(--plaster);color:var(--ink);font:17px/1.55 Assistant,Arial,sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}h2{font-size:clamp(30px,4vw,44px);line-height:1.1;font-weight:800;text-wrap:balance}h3{font-size:20px;line-height:1.3}
+button,input{font:inherit}button:focus-visible,input:focus-visible{outline:3px solid var(--water);outline-offset:2px}
+.band{padding:clamp(44px,6vw,84px) max(5vw,18px)}.in{max-width:1180px;margin:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<script type="importmap">
-  { "imports": {
-      "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
-      "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
-  } }
-</script>
 </head>
 <body>
-<div id="hud">
-  <div id="est"></div>
-  <div id="verdict">טוען את הרוח…</div>
-  <div id="place"></div>
-  <div id="compare"></div>
+<style>
+.stage{display:grid;grid-template-columns:minmax(300px,390px) minmax(0,1fr);height:100svh;min-height:640px;max-height:1000px;background:var(--deep);color:#fff}
+.side{display:flex;flex-direction:column;gap:12px;padding:22px 26px 16px;overflow:auto}
+.side h1{font-size:36px;line-height:1.05;font-weight:800}
+.side .sub{color:#c9dfe2}
+.now{flex:1 0 auto;min-height:170px}
+.now h2{font-size:30px;margin-bottom:8px}
+.now p+p{margin-top:10px;color:#c9dfe2}
+.now b{color:#fff}
+.view{position:relative;overflow:hidden;background:#24545c}
+.view canvas{display:block;width:100%;height:100%}
+.load{position:absolute;inset:0;display:grid;place-items:center;font-size:20px}
+fieldset{border:0;padding:0;margin:0}legend{font-size:15px;color:#c9dfe2;padding:0;margin-bottom:6px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{min-height:44px;padding:0 11px;font-size:16px;border:1px solid #4d7f87;background:none;color:#fff;border-radius:6px;cursor:pointer}
+.seg button[aria-pressed=true]{background:#fff;color:var(--deep);border-color:#fff;font-weight:700}
+.seg button:disabled{opacity:.6;cursor:not-allowed;text-decoration:line-through}
+.habit{display:grid;gap:8px;border-top:1px solid #2f6069;padding-top:12px;font-size:16px;color:#c9dfe2}.habit b{color:#fff}.ctl{display:grid;grid-template-columns:1fr 1fr 1.35fr;gap:6px}.habit .ctl button{background:#fff;color:var(--deep);font-size:16px}#ask{color:#fff;font-weight:600}.hands{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.habit .hands button[aria-pressed=true]{background:var(--water);color:var(--deep)}#hab{min-height:52px}.heat{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;text-align:center;direction:ltr;color:#fff;font-weight:700}.mem{min-height:50px;color:#c9dfe2;font-size:16px;display:flex;gap:12px;justify-content:space-between;align-items:start}.mem b{color:#fff}#forget{flex:none;min-height:44px;margin-top:-9px;cursor:pointer;background:none;border:0;color:#c9dfe2;text-decoration:underline;font-weight:400;padding:0;justify-self:start}.habit .ctl button:disabled,.habit .hands button:disabled{background:#2a5a63;color:#c9dfe2;cursor:default}.habit button{min-height:44px;border:0;border-radius:6px;background:var(--coral);color:#fff;font-weight:700;cursor:pointer}
+.two{display:grid;gap:6px}
+.dock{position:absolute;inset-inline:0;bottom:0;padding:12px 16px 14px;background:rgba(13,49,55,.86);display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center}
+.dock .play{width:52px;height:52px;border-radius:50%;border:0;background:var(--coral);color:#fff;cursor:pointer;display:grid;place-items:center}
+.dock svg{width:22px;height:22px;fill:currentColor}
+.track{position:relative}.track input{width:100%;height:30px;margin:0;accent-color:var(--water);display:block}
+.marks{display:flex;font-size:13.5px}.marks button{flex:var(--w);background:none;border:0;color:#c9dfe2;padding:3px 0;padding-inline-end:4px;min-height:28px;cursor:pointer;text-align:start;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.marks button[aria-current=step]{color:#fff;font-weight:700}
+.dock .wall{min-height:44px;padding:0 14px;border:1px solid #6b9aa1;background:none;color:#fff;border-radius:6px;cursor:pointer}
+.dock .wall[aria-pressed=true]{background:var(--water);color:var(--deep);border-color:var(--water);font-weight:700}
+.hint{position:absolute;top:12px;inset-inline-start:14px;font-size:14px;background:rgba(13,49,55,.75);padding:4px 10px;border-radius:4px}
+@media(max-width:820px){.stage{display:flex;flex-direction:column-reverse;height:auto;max-height:none}.view{height:66svh;min-height:430px}.side{overflow:visible}.side h1{font-size:34px}.now{min-height:150px}.dock{grid-template-columns:auto 1fr;gap:8px 12px}.two{grid-column:1/-1}.marks button{font-size:0;min-height:12px;padding:0}.marks button[aria-current=step]{font-size:14px;overflow:visible}}
+</style>
+<main>
+<section class="stage" aria-label="הדמיית המקלחת">
+<div class="side">
+<div><h1>עוד רגע</h1><p class="sub">המקלחת יודעת איך את אוהבת להתחיל.<br>את הסוף מחליט הגוף שלך.</p></div>
+<div class="now" aria-live="polite"><h2 id="t">כניסה</h2><p id="p"></p><p id="m"></p></div>
+<div class="habit"><p id="ask"></p><div class="hands" id="hand"></div><div class="ctl"><button type="button" id="step">צעד קדימה</button><button type="button" id="press">סיימתי</button><span class="heat"><button type="button" id="cool" aria-label="קריר יותר">−</button><output id="deg">38°</output><button type="button" id="warm" aria-label="חם יותר">+</button></span></div></div>
+<fieldset><legend>איזה מתלה סובבו?</legend><div class="seg" id="who"></div></fieldset>
+<fieldset><legend>מתי?</legend><div class="seg"><span class="seg" id="time"></span><span class="seg" id="sea"></span></div></fieldset>
+<div class="mem"><p id="hab" aria-live="polite"></p><button type="button" id="forget">שכחי אותי</button></div>
+<fieldset><legend>איך מתרחצים?</legend><div class="seg" id="pose"></div></fieldset>
 </div>
-<div id="ctrl">
-  <div id="row-top"><span id="mode">חי</span><span id="when"></span><button id="nowBtn">חזרה לעכשיו</button></div>
-  <span>יום</span><input type="range" id="day" min="-182" max="182" step="1" value="0">
-  <span>שעה</span><input type="range" id="hour" min="0" max="23" step="1" value="12">
+<div class="view" id="view">
+<p class="load" id="load">בונה את החלל…</p>
+<p class="hint">גררי כדי לסובב</p>
+<div class="dock">
+<button class="play" id="play" aria-label="השהיה"><svg viewBox="0 0 24 24"><path id="pi" d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg></button>
+<div class="track"><input type="range" id="seek" min="0" max="1000" value="0" aria-label="מיקום ברצף"><div class="marks" id="marks"></div></div>
+<div class="two"><button class="wall" id="wall" aria-pressed="false">מאחורי הקיר</button></div>
 </div>
-<div id="status"></div>
-<div id="enter">לחיצה כדי להיכנס ולשמוע את הרוח</div>
+</div>
+</section>
+<style>
+table{width:100%;border-collapse:collapse;margin-top:28px}
+thead th{font-size:15px;font-weight:600;text-align:start;color:var(--soft);padding:8px 0 8px 18px;border-bottom:2px solid var(--ink)}
+tbody th{text-align:start;font-weight:700;width:9em;padding:15px 0 15px 18px;border-bottom:1px solid var(--line);vertical-align:top}
+tbody td{padding:15px 0 15px 22px;border-bottom:1px solid var(--line);vertical-align:top}
+.t2 tbody th{width:17em}.t4 td{width:43%}
+.cases{background:#fffaf1}.lead{margin-top:14px;max-width:68ch}a{color:inherit;text-underline-offset:3px}
+@media(max-width:700px){thead{display:none}tbody tr{display:grid;padding:14px 0;border-bottom:1px solid var(--line)}tbody th,tbody td,.t2 tbody th,.t4 td{border:0;padding:3px 0;width:auto}.t4 td::before{content:attr(data-l) ": ";color:var(--soft)}}
+</style>
+<section class="band"><div class="in"><h2>התהליך המלא, מהמגבת עד המגבת</h2>
+<p class="lead"><b>המתכון מכין את ההתחלה. את הסוף מחליט הגוף שלך.</b> כדי להתקלח צריך רק לסובב מתלה בהתחלה וללחוץ על הידית בסוף.</p>
+<table class="t4"><thead><tr><th scope="col">שלב</th><th scope="col">מה את עושה</th><th scope="col">מה המקלחת עושה</th></tr></thead><tbody><tr><th scope="row">המתלה</th><td data-l="מה את עושה">מסובבת את מתלה המגבת שלך.</td><td data-l="מה המקלחת עושה">יודעת מי את ומתחילה לחמם. המים הקרים הראשונים יורדים לרצפה, והאור פועם לאט.</td></tr><tr><th scope="row">מוכן</th><td data-l="מה את עושה">רואה אור יציב, נכנסת ומסתובבת פעם אחת.</td><td data-l="מה המקלחת עושה">המים עוברים למקום שלך, בחום שלך, לפי השעה והעונה.</td></tr><tr><th scope="row">רחצה</th><td data-l="מה את עושה">מתרחצת. רוצה חם יותר או פחות? מסובבת את הידית.</td><td data-l="מה המקלחת עושה">לא מקשיבה לידיים. המים לא זזים ולא נגמרים לבד.</td></tr><tr><th scope="row">היד</th><td data-l="מה את עושה">מקרבת יד לחיישן, ואז מניחה אותה על הראש, הכתף, המותן או הירך.</td><td data-l="מה המקלחת עושה">האור מתחזק: מקשיבה. אחרי כשנייה של יד נחה המים עוברים לשם ונשארים. מותן מביאה מים לגב, ירך לרגליים.</td></tr><tr><th scope="row">סבון</th><td data-l="מה את עושה">צעד קדימה.</td><td data-l="מה המקלחת עושה">המים נעצרים והאור נחלש. חזרת? אותו מקום ואותו חום.</td></tr><tr><th scope="row">סיימתי</th><td data-l="מה את עושה">לוחצת על הידית.</td><td data-l="מה המקלחת עושה">האור והמים מתחילים להיחלש יחד, במשך כדקה. אם זה במתכון שלך, הם גם מתקררים.</td></tr><tr><th scope="row">עוד רגע</th><td data-l="מה את עושה">מניחה יד על הגוף. בלי חיישן ובלי לחיצה.</td><td data-l="מה המקלחת עושה">כל עוד היד שם, המים נשארים. הורדת אותה, והם נפרדים לאט. לחיצה נוספת סוגרת מיד.</td></tr><tr><th scope="row">אחרי</th><td data-l="מה את עושה">יוצאת ישר למגבת.</td><td data-l="מה המקלחת עושה">המתלה חוזר למקומו לבד. אם היום היה אחרת פעמיים ברצף, המתכון מתעדכן.</td></tr></tbody></table></div></section>
 
-<script type="module">
-import * as THREE from 'three';
-import { Sky } from 'three/addons/objects/Sky.js';
+<style>
+.who{background:#fffaf1}.trio{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px;margin-top:30px}.trio div{border-top:3px solid var(--coral);padding-top:14px}.trio h3{font-size:26px}.trio p{margin-top:6px}
+.rules{margin:36px 0 0;padding:0 1.4em 0 0;max-width:75ch}.rules li{padding:7px 0}
+.t5 tbody th{width:15em}.t5 td{width:34%}
+@media(max-width:820px){.trio{grid-template-columns:1fr 1fr}}@media(max-width:700px){.t5 tbody th,.t5 td{border:0;padding:3px 0;width:auto}}@media(max-width:460px){.trio{grid-template-columns:1fr}}
+</style>
+<section class="band who"><div class="in"><h2>לכל דבר תפקיד אחד</h2>
+<div class="trio">
+<div><h3>המתלה אומר מי</h3><p>סיבוב אחד מזהה אותך ומפעיל את המקלחת. הוא גם הרשות לזכור.</p></div>
+<div><h3>הידית אומרת חום וסיום</h3><p>סיבוב: חם יותר או פחות. לחיצה: סיימתי.</p></div>
+<div><h3>הגוף אומר איפה</h3><p>יד לחיישן, ואז יד על הגוף. היד אף פעם לא משנה חום.</p></div>
+<div><h3>האור אומר מה קורה</h3><p>פועם: מתחממים. יציב: מוכן. חזק: מקשיבה. חלש: מחכה. דועך: זה הסוף.</p></div>
+</div>
+<ol class="rules">
+<li><b>לא בטוחה? לא עושה כלום.</b> עדיף לפספס בקשה מלהזיז מים בטעות.</li>
+<li><b>הידית תמיד מנצחת.</b> לחיצה בזמן הסיום סוגרת מיד.</li>
+<li><b>חום משתנה רק בידית.</b> כשחופפים, הידיים והראש זזים כל הזמן, וטעות בחום היא כווייה.</li>
+<li><b>בסיום המים לא מתחממים לבד.</b> הם יכולים רק להתקרר, ורק אם בחרת בזה קודם.</li>
+<li><b>שני אנשים במקלחת? לא מקשיבה לידיים.</b></li>
+</ol>
+</div></section>
 
-// ================= הגדרות =================
-const params = new URLSearchParams(location.search);
-const PLACE = params.get('place') || 'גג בתל אביב';
-const LAT = +(params.get('lat') || 32.08);
-const LON = +(params.get('lon') || 34.78);
-const TZ = params.get('tz') || 'Asia/Jerusalem';
-const DEMO = params.has('demo');
-let WIND_OVERRIDE = params.get('wind');
-const TEST_WINDS = [null, '15', '30', '50'];
-const DRY_MM = 0.8;          // כמה מ"מ אידוי צריך סדין כדי להתייבש. לכייל לפי ניסיון.
-const RAIN_PROB = 50;        // מעל זה: "לא כדאי לתלות"
-const IDLE_RETURN_MS = 120000;  // אחרי 2 דקות בלי מגע חוזרים לעכשיו
+<section class="band"><div class="in"><h2>המתכון: מה נשמר ומה לא</h2>
+<p class="lead">המקלחת הראשונה היא ההגדרה: מתקלחים, והיא זוכרת. נשמר רק מה שמכין את המקלחת הבאה, ורק בעמוד עצמו.</p>
+<table class="t5"><thead><tr><th scope="col">נתון</th><th scope="col">נשמר?</th><th scope="col">למה</th></tr></thead><tbody><tr><th scope="row">מאיפה המים מתחילים</th><td data-l="נשמר?"><b>כן</b></td><td data-l="למה">כדי שלא יתחילו מהראש אם את לא אוהבת. זה המקום שבו המים היו הכי הרבה.</td></tr><tr><th scope="row">חום הרחצה</th><td data-l="נשמר?"><b>כן</b></td><td data-l="למה">כדי שיהיה מוכן כשאת נכנסת.</td></tr><tr><th scope="row">חום הסיום</th><td data-l="נשמר?"><b>כן</b></td><td data-l="למה">יש מי שאוהבת להתחיל חם ולסיים קריר.</td></tr><tr><th scope="row">בוקר או ערב, חורף או קיץ</th><td data-l="נשמר?"><b>כן</b></td><td data-l="למה">מתכון נפרד לכל אחד. בתחילת עונה המקלחת חוזרת למתכון מהשנה הקודמת. בשנה הראשונה היא עוד לומדת.</td></tr><tr><th scope="row">כמה זמן נמשך הסיום</th><td data-l="נשמר?">לא</td><td data-l="למה">אין זמן קבוע. היד מחליטה בכל פעם מחדש.</td></tr><tr><th scope="row">גובה ומקום היד</th><td data-l="נשמר?">לא. נמחקים כשיוצאים</td><td data-l="למה">צריך אותם רק כדי לכוון את המים עכשיו.</td></tr><tr><th scope="row">מתי התקלחת וכמה מים</th><td data-l="נשמר?">לא</td><td data-l="למה">בבית של משפחה זה הופך למעקב אחד אחרי השני.</td></tr><tr><th scope="row">ממוצע</th><td data-l="נשמר?">לא מחשבים</td><td data-l="למה">ממוצע בין ראש לרגליים הוא גב, וזה לא מה שאף אחד ביקש. לומדים רק ממה שחוזר.</td></tr><tr><th scope="row">שם, גיל, דופק, תמונה</th><td data-l="נשמר?">לא נאספים</td><td data-l="למה">לא נחוצים כדי להביא מים למקום הנכון.</td></tr></tbody></table></div></section>
 
-// ---- הגג: לשנות לפי גג אמיתי ----
-// כיוון החבל במעלות מצפן: 90 = החבל מתוח ממזרח למערב, 0 = מצפון לדרום
-const LINE_BEARING = +(params.get('bearing') || 90);
-// בניינים מסביב: מאיזה אזימוט עד איזה (מצפן), מרחק במטרים, וגובה מעל הגג במטרים
-const BUILDINGS = [
-  { from: 55,  to: 115, dist: 16, height: 7 },   // בניין גבוה ממזרח: מסתיר את השמש בבוקר
-  { from: 245, to: 290, dist: 22, height: 5 },   // בניין ממערב: מקצר את אחר הצהריים
-  { from: 150, to: 200, dist: 30, height: 3 },   // בניין נמוך מדרום
-];
-const SHADE_FACTOR = 0.55;  // בצל, הכביסה מתייבשת בערך בקצב הזה ביחס לשמש (הערכה)
-const LINE_HEIGHT = 1.5;    // גובה מרכז הסדינים מעל הגג
-// גובה הקו האופקי (במעלות) שהבניינים יוצרים בכל אזימוט
-function horizonAt(az) {
-  let h = 0;
-  for (const b of BUILDINGS) {
-    const inside = b.from <= b.to ? az >= b.from && az <= b.to : az >= b.from || az <= b.to;
-    if (inside) h = Math.max(h, Math.atan2(b.height - LINE_HEIGHT, b.dist) * 180 / Math.PI);
-  }
-  return h;
-}
-function inShade(ms) { const p = sunPos(ms); return p.el <= 0 || p.el < horizonAt(p.az); }
-// רוח שנושבת בניצב לחבל מייבשת מהר יותר מרוח שנושבת לאורכו (הערכה: עד 15% הבדל)
-function windAngleFactor(dir) { const a = (dir - LINE_BEARING) * Math.PI / 180; return 0.85 + 0.15 * Math.abs(Math.sin(a)); }
-const MONTHS = ['בינואר','בפברואר','במרץ','באפריל','במאי','ביוני','ביולי','באוגוסט','בספטמבר','באוקטובר','בנובמבר','בדצמבר'];
-const MONTH_NAMES = ['ינואר','פברואר','מרץ','אפריל','מאי','יוני','יולי','אוגוסט','ספטמבר','אוקטובר','נובמבר','דצמבר'];
-const WEEKDAYS = ['א׳','ב׳','ג׳','ד׳','ה׳','ו׳','ש׳'];
-const $ = id => document.getElementById(id);
+<section class="band cases"><div class="in"><h2>בית של משפחה, וימים שלא הולכים לפי התוכנית</h2>
+<table class="t2"><thead><tr><th scope="col">מה קורה אם…</th><th scope="col">התשובה</th></tr></thead><tbody><tr><th scope="row">באה אורחת</th><td data-l="התשובה">לוחצת על הידית במקום לסובב מתלה. המים מתחילים בכתפיים, ב־⁦38°⁩, ושום דבר לא נשמר.</td></tr><tr><th scope="row">היום בא לי משהו אחר</th><td data-l="התשובה">יד על הגוף משנה מקום, הידית משנה חום. המתכון מתעדכן רק אם זה קורה פעמיים ברצף.</td></tr><tr><th scope="row">היום לא נחשב</th><td data-l="התשובה">מסובבת את המתלה לצד השני ביציאה. המקלחת הזו לא משנה את המתכון.</td></tr><tr><th scope="row">אני ממהרת</th><td data-l="התשובה">שתי לחיצות על הידית: סיימתי, ולסגור מיד.</td></tr><tr><th scope="row">לשתיים בבית יש אותו גובה</th><td data-l="התשובה">אין בעיה. המתלה מזהה, לא הגובה.</td></tr><tr><th scope="row">סובבתי מתלה של מישהו אחר</th><td data-l="התשובה">המים יתחילו במתכון שלו. הידית והיד מתקנות, ופעם אחת לא משנה לו כלום.</td></tr><tr><th scope="row">ילד מתקלח</th><td data-l="התשובה">העמוד מכוון לגובה שלו, ולחום יש מגבלה בברז עצמו. קטנים מתקלחים עם הטוש הידני ועם מבוגר.</td></tr><tr><th scope="row">ילד סובב מתלה סתם</th><td data-l="התשובה">אם אף אחד לא נכנס תוך שלוש דקות, המים נסגרים.</td></tr><tr><th scope="row">יצאתי בלי ללחוץ</th><td data-l="התשובה">המים נעצרים מיד, ונסגרים אחרי דקה.</td></tr><tr><th scope="row">שניים יחד</th><td data-l="התשובה">המקלחת לא מנחשת של מי היד. המים נשארים במקום, והידית עובדת כרגיל.</td></tr><tr><th scope="row">מתרחצים בישיבה</th><td data-l="התשובה">הכיוון יורד. אין צעד קדימה: שתי לחיצות עוצרות, ולחיצה מחזירה לאותו מקום ולאותו חום. לרגליים יש טוש ידני.</td></tr><tr><th scope="row">קשה להרים יד</th><td data-l="התשובה">הסיום קורה גם בלי יד. לשינוי מקום מספיקה יד על המותן או טוש ידני.</td></tr><tr><th scope="row">הפסקת חשמל</th><td data-l="התשובה">ברז ידני קטן ליד הידית פותח את הכתפיים. בלי מתכון ובלי סיום הדרגתי.</td></tr><tr><th scope="row">אני רוצה שישכחו אותי</th><td data-l="התשובה">מסובבת את המתלה לצד השני ומחזיקה. המתכון של המתלה הזה נמחק.</td></tr></tbody></table></div></section>
 
-// ================= זמן ושמש =================
-function tzOffsetMin(utcMs) {
-  const p = Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone: TZ, hourCycle: 'h23',
-    year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' })
-    .formatToParts(new Date(utcMs)).map(x => [x.type, x.value]));
-  return (Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour, +p.minute) - utcMs) / 60000;
-}
-function localToUTC(y, m, d, h, min = 0) {
-  const guess = Date.UTC(y, m - 1, d, h, min);
-  return guess - tzOffsetMin(guess) * 60000;
-}
-function localNow() {
-  const ms = Date.now(), d = new Date(ms + tzOffsetMin(ms) * 60000);
-  return { y: d.getUTCFullYear(), m: d.getUTCMonth() + 1, d: d.getUTCDate(), h: d.getUTCHours(), min: d.getUTCMinutes() };
-}
-function addDays(y, m, d, k) {
-  const t = new Date(Date.UTC(y, m - 1, d) + k * 864e5);
-  return { y: t.getUTCFullYear(), m: t.getUTCMonth() + 1, d: t.getUTCDate(), wd: t.getUTCDay() };
-}
-const doyIndex = (m, d) => Math.round((Date.UTC(2000, m - 1, d) - Date.UTC(2000, 0, 1)) / 864e5); // 0..365
-const pad = n => String(n).padStart(2, '0');
+<style>
+.parts{background:var(--deep);color:#fff}.parts dl{display:grid;grid-template-columns:1fr 1fr;gap:0 clamp(24px,5vw,72px);margin:28px 0 0}
+.parts dl div{padding:16px 0;border-top:1px solid #2f6069}.parts dt{font-weight:700;font-size:20px}.parts dd{margin:4px 0 0;color:#c9dfe2}
+.truth .g{display:grid;grid-template-columns:1fr 1fr;gap:clamp(24px,5vw,72px);margin-top:28px}
+.truth ul{margin:12px 0 0;padding:0;list-style:none}.truth li{padding:12px 0;border-top:1px solid var(--line)}
+.ask{background:var(--coral);color:#fff}.ask ul{margin:24px 0 0;padding:0;list-style:none;font-size:clamp(20px,2.4vw,26px);line-height:1.35;font-weight:600}.ask li{padding:14px 0;border-top:1px solid #f0a593}
+@media(max-width:700px){.truth .g,.parts dl{grid-template-columns:1fr}}
+</style>
+<section class="band parts"><div class="in"><h2>מה הורדנו, ולמה</h2>
+<dl>
+<div><dt>אפליקציה</dt><dd>המקלחת הראשונה היא ההגדרה. בבית של משפחה אפליקציה גם יוצרת חשבונות ומנהל.</dd></div>
+<div><dt>זיהוי לפי גובה</dt><dd>אם ובת באותו גובה היו מקבלות את המקלחת אחת של השנייה. הגובה משמש רק לכיוון המים.</dd></div>
+<div><dt>מצלמה</dt><dd>אין. חיישן מרחק שלא יוצר תמונה, בקיר הצד מעל הידית. מאחורי הגב הוא לא היה רואה יד שמונחת מלפנים.</dd></div>
+<div><dt>הקשבה לידיים כל הזמן</dt><dd>ניסינו במקלחת אמיתית: הידיים בתנועה בלי הפסקה, והמים היו משתגעים. לכן מבקשים הקשבה קודם.</dd></div>
+<div><dt>חום ביד או בתנועת ראש</dt><dd>קורה בטעות בכל חפיפה. ידית מסתובבת ברורה ובטוחה יותר.</dd></div>
+<div><dt>יומן</dt><dd>לוח הפגישות נשאר בחוץ. השעה והעונה מספיקות.</dd></div>
+<div><dt>דופק ומשקל</dt><dd>מים חמים מעלים דופק בעצמם, ולכן המדידה במקלחת מטעה.</dd></div>
+<div><dt>אור צבעוני ועמעום החדר</dt><dd>אורות מתחלפים כבר קיימים, והם קישוט. עמעום החדר מסוכן על רצפה רטובה.</dd></div>
+</dl></div></section>
 
-function sunPos(ms) {   // גובה ואזימוט של השמש, במעלות
-  const rad = Math.PI / 180, n = ms / 864e5 + 2440587.5 - 2451545.0;
-  const L = (280.460 + 0.9856474 * n) % 360, g = ((357.528 + 0.9856003 * n) % 360) * rad;
-  const lam = (L + 1.915 * Math.sin(g) + 0.020 * Math.sin(2 * g)) * rad, eps = (23.439 - 4e-7 * n) * rad;
-  const ra = Math.atan2(Math.cos(eps) * Math.sin(lam), Math.cos(lam)), dec = Math.asin(Math.sin(eps) * Math.sin(lam));
-  const gmst = ((18.697374558 + 24.06570982441908 * n) % 24 + 24) % 24, ha = (gmst * 15 + LON) * rad - ra, la = LAT * rad;
-  const el = Math.asin(Math.sin(la) * Math.sin(dec) + Math.cos(la) * Math.cos(dec) * Math.cos(ha));
-  const az = Math.atan2(-Math.sin(ha), Math.tan(dec) * Math.cos(la) - Math.sin(la) * Math.cos(ha));
-  return { el: el / rad, az: (az / rad + 360) % 360 };
-}
-// המצלמה מביטה דרומה: דרום = -z, צפון = +z, מזרח = -x, מערב = +x
-function sunVector(el, azTrue) {
-  const az = azTrue - (LINE_BEARING - 90);   // המצלמה תמיד מביטה בניצב לחבל
-  const r = Math.PI / 180, c = Math.cos(el * r);
-  return new THREE.Vector3(-Math.sin(az * r) * c, Math.sin(el * r), Math.cos(az * r) * c);
-}
+<section class="band truth"><div class="in"><h2>איפה יש חידוש, ומה כבר קיים</h2>
+<div class="g">
+<div><h3>כבר קיים</h3><ul>
+<li><a href="https://www.moen.com/press-room/press-releases/us-20230103-5-smart-shower">Moen: פרופילים אישיים עם יציאות, חום וטיימר</a>, מוגדרים באפליקציה</li>
+<li><a href="https://patents.justia.com/patent/11314215">פטנט: רצף מקלחת לפי זהות והיסטוריה</a></li>
+<li><a href="https://www.quickcompany.in/patents/202414099803-6883">פטנט: הקלטה של מהלך המקלחת</a></li>
+<li><a href="https://red-dot.org/project/hansgrohe-raintunes-46504">hansgrohe RainTunes: תרחישים מוכנים של מים, חום ואור</a></li>
+<li><a href="https://patents.google.com/patent/US20020007510A1/en">פטנט: מים שנעצרים כשזזים הצידה</a></li>
+<li><a href="https://arxiv.org/abs/2612.12365">מחקר מדצמבר 2026: כף יד שמכוונת ראש טוש, עם מצלמה</a></li>
+<li><a href="https://dl.acm.org/doi/pdf/10.1145/2676467.2676514">מגע בגוף שלי כדי לומר "כאן"</a>, במערכת מידע בריאותי</li></ul></div>
+<div><h3>מה אנחנו מציעות</h3><ul>
+<li><b>דרך תקשורת מתחום אחר, במקלחת.</b> במקום ללמוד איזה כפתור שייך לאיזה פתח, מראים על הגוף.</li>
+<li><b>סיום בלי שעון.</b> תוכנית נגמרת כשהזמן שלה נגמר. כאן המים נשארים כל עוד היד שם.</li>
+<li><b>מתלה המגבת כזהות וכהסכמה.</b> חפץ בלי שם ובלי חשבון.</li>
+<li>הטכנולוגיה לא חדשה, ולא טוענות שהיא חדשה. החידוש הוא בשימוש.</li>
+<li>בחיפוש קצר לא מצאנו מקלחת שעובדת כך. זו לא הוכחה שאין.</li></ul></div>
+</div>
+<div class="g" style="margin-top:48px">
+<div><h3>נשען על מקורות</h3><ul>
+<li>אפשר לגעת בגוף עצמו כממשק, גם בלי להסתכל: <a href="https://www.microsoft.com/en-us/research/wp-content/uploads/2016/11/p111-harrison.pdf">מחקר Skinput</a>.</li>
+<li>הסוף משפיע על הזיכרון של חוויה שלמה: <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12392854/">כלל השיא והסוף</a>. הניסויים שם היו על חוויות לא נעימות, ולכן זו השאלה.</li>
+<li>מים חמימים שעה עד שעתיים לפני השינה קיצרו את זמן ההירדמות: <a href="https://pubmed.ncbi.nlm.nih.gov/31102877/">סקירת מחקרים</a>.</li>
+<li>הגוף כמפת חישה: מחקר הרקע שלנו.</li>
+<li>תצפית ראשונה, מקלחת אחת של אחת מאיתנו: הידיים היו בתנועה כל הרחצה, בסוף נשארה ליהנות עוד קצת, ושיחקה עם הידית לכיוון קריר. מכאן באו ההקשבה לפי בקשה וחום הסיום.</li></ul></div>
+<div><h3>עוד השערה, ואיך בודקים בשיחה</h3><ul>
+<li><b>קשה לסיים מקלחת בערב.</b> "ספרי לי על הדקה האחרונה במקלחת של אתמול."</li>
+<li><b>יד על הגוף בסיום מרגישה טבעית.</b> מבקשים לנסות במקלחת הבאה, ושואלים מתי זה נעשה מלאכותי.</li>
+<li><b>מותן אומרת גב.</b> זה הכלל הכי פחות טבעי. בודקים אם מנחשים אותו.</li>
+<li><b>מתכון אחד לשעה ולעונה מספיק.</b> שואלים מה עוד היו רוצות שהמקלחת תזכור.</li>
+<li><b>חיישן בלי מצלמה מקובל.</b> שואלים מה היו רוצות לדעת עליו לפני שמתקינים.</li>
+<li><b>החיישן מזהה יד מתחת למים ובאדים.</b> שאלה למהנדס. זה הסיכון הטכני הגדול ביותר.</li></ul></div>
+</div></div></section>
 
-// ================= נתונים =================
-const data = { live: null, avg: null, liveSource: '', avgSource: '' };
-
-async function fetchJSON(url) { const r = await fetch(url); if (!r.ok) { let why = ""; try { why = (await r.json()).reason || ""; } catch (e) {} throw new Error(`${new URL(url, location.href).host} ${r.status} ${why}`.trim()); } return r.json(); }
-
-async function loadLive() {
-  const d = await fetchJSON(`https://api.open-meteo.com/v1/forecast?latitude=${LAT}&longitude=${LON}` +
-    `&current=wind_speed_10m,wind_direction_10m,wind_gusts_10m,cloud_cover,precipitation` +
-    `&hourly=wind_speed_10m,wind_direction_10m,wind_gusts_10m,cloud_cover,precipitation_probability,et0_fao_evapotranspiration` +
-    `&past_days=1&forecast_days=3&timezone=${encodeURIComponent(TZ)}`);
-  data.live = { current: d.current, hourly: d.hourly };
-  data.liveSource = 'חי · Open-Meteo';
-}
-
-// ממוצע לכל יום בשנה ולכל שעה, מ-10 השנים האחרונות
-function emptyAvg() { const N = 366 * 24; return { wind: new Float32Array(N), gust: new Float32Array(N), dx: new Float32Array(N), dy: new Float32Array(N), et0: new Float32Array(N), cloud: new Float32Array(N), rain: new Float32Array(N), n: new Float32Array(N) }; }
-
-async function computeAverages() {
-  const y1 = new Date().getFullYear() - 1, years = Array.from({ length: 10 }, (_, i) => y1 - 9 + i);
-  // שנה אחרי שנה, עם ניסיון חוזר, כדי לא לחרוג ממגבלת הבקשות של Open-Meteo
-  const parts = [], got = [];
-  for (const y of years) {
-    const url = `https://archive-api.open-meteo.com/v1/archive?latitude=${LAT}&longitude=${LON}&start_date=${y}-01-01&end_date=${y}-12-31` +
-      `&hourly=wind_speed_10m,wind_direction_10m,wind_gusts_10m,cloud_cover,precipitation,et0_fao_evapotranspiration&timezone=${encodeURIComponent(TZ)}`;
-    for (let attempt = 0; attempt < 3; attempt++) {
-      try { parts.push(await fetchJSON(url)); got.push(y); break; }
-      catch (e) { console.warn('archive', y, e.message); data.avgError = e.message; await new Promise(r => setTimeout(r, 2500 * (attempt + 1))); }
-    }
-    $('status').textContent = `${data.liveSource} · מחשב ממוצע: ${got.length}/${years.length} שנים`;
-  }
-  if (got.length < 3) throw new Error('archive failed: ' + data.avgError);
-  const S = emptyAvg();
-  for (const p of parts) {
-    const H = p.hourly;
-    H.time.forEach((t, i) => {
-      const m = +t.slice(5, 7), d = +t.slice(8, 10), h = +t.slice(11, 13);
-      if (H.wind_speed_10m[i] == null) return;
-      for (let s = -3; s <= 3; s++) {     // החלקה של שבוע סביב כל תאריך
-        const k = ((doyIndex(m, d) + s + 366) % 366) * 24 + h, dir = H.wind_direction_10m[i] * Math.PI / 180;
-        S.wind[k] += H.wind_speed_10m[i]; S.gust[k] += H.wind_gusts_10m[i] ?? H.wind_speed_10m[i];
-        S.dx[k] += Math.sin(dir); S.dy[k] += Math.cos(dir);
-        S.et0[k] += H.et0_fao_evapotranspiration[i] ?? 0; S.cloud[k] += H.cloud_cover[i] ?? 0;
-        S.rain[k] += (H.precipitation[i] ?? 0) > 0.1 ? 1 : 0; S.n[k]++;
-      }
-    });
-  }
-  const r1 = v => Math.round(v * 10) / 10, r3 = v => Math.round(v * 1000) / 1000;
-  const out = { years: got.length === years.length ? `${years[0]}–${y1}` : `${got.length} שנים מתוך ${years[0]}–${y1}`, lat: LAT, lon: LON, wind: [], gust: [], dir: [], et0: [], cloud: [], rain: [] };
-  for (let k = 0; k < 366 * 24; k++) {
-    const n = S.n[k] || 1;
-    out.wind.push(r1(S.wind[k] / n)); out.gust.push(r1(S.gust[k] / n));
-    out.dir.push(Math.round((Math.atan2(S.dx[k], S.dy[k]) * 180 / Math.PI + 360) % 360));
-    out.et0.push(r3(S.et0[k] / n)); out.cloud.push(Math.round(S.cloud[k] / n)); out.rain.push(Math.round(S.rain[k] / n * 100));
-  }
-  return out;
-}
-
-function demoAverages() {   // נתונים מומצאים, רק למצב ?demo
-  const out = { years: 'דוגמה', wind: [], gust: [], dir: [], et0: [], cloud: [], rain: [] };
-  for (let i = 0; i < 366; i++) for (let h = 0; h < 24; h++) {
-    const summer = Math.cos((i - 196) / 366 * 2 * Math.PI) * .5 + .5, day = Math.max(0, Math.sin((h - 6) / 12 * Math.PI));
-    out.wind.push(9 + 7 * day + 3 * (1 - summer)); out.gust.push(16 + 10 * day);
-    out.dir.push(summer > .5 ? 290 : 240); out.et0.push(+(day * (0.12 + 0.35 * summer)).toFixed(3));
-    out.cloud.push(Math.round(55 * (1 - summer))); out.rain.push(Math.round(14 * (1 - summer) ** 2));
-  }
-  return out;
-}
-
-async function loadAverages() {
-  if (DEMO) { data.avg = demoAverages(); data.avgSource = 'ממוצע: דוגמה'; return; }
-  try { data.avg = await fetchJSON('averages.json'); data.avgSource = 'ממוצע: קובץ'; return; } catch (e) {}
-  const key = `avg-v2-${LAT}-${LON}`;
-  try { const c = JSON.parse(localStorage.getItem(key)); if (c) { data.avg = c; data.avgSource = 'ממוצע: שמור'; return; } } catch (e) {}
-  try {
-    data.avg = await computeAverages(); data.avgSource = 'ממוצע: Open-Meteo Archive';
-    try { localStorage.setItem(key, JSON.stringify(data.avg)); } catch (e) {}
-  } catch (e) { console.warn('no averages', e); data.avg = demoAverages(); data.avgSource = 'ממוצע: דוגמה, אין חיבור לארכיון' + (data.avgError ? ` (${data.avgError.slice(0, 60)})` : ''); }
-}
-
-async function refreshLive() {
-  try { if (DEMO) throw new Error('demo'); await loadLive(); }
-  catch (e) {
-    try { const b = await fetchJSON('backup.json'); data.live = { current: b.current, hourly: b.hourly }; data.liveSource = 'גיבוי מוקלט'; }
-    catch (e2) { console.error(e2); }
-  }
-}
-
-// ================= מצב מוצג =================
-const ui = { live: true, dayOffset: 0, hour: 12, lastTouch: Date.now() };
-
-function liveIndex(dateStr, h) {
-  if (!data.live) return -1;
-  return data.live.hourly.time.indexOf(`${dateStr}T${pad(h)}:00`);
-}
-
-// מחזיר את מה שצריך להציג: רוח, משבים, כיוון, עננות, זמן השמש, ומקור
-function resolve() {
-  const now = localNow();
-  if (ui.live) { ui.dayOffset = 0; ui.hour = now.h; }
-  const D = addDays(now.y, now.m, now.d, ui.dayOffset), dateStr = `${D.y}-${pad(D.m)}-${pad(D.d)}`;
-  const sunMs = ui.live ? Date.now() : localToUTC(D.y, D.m, D.d, ui.hour, 30);
-  const out = { D, dateStr, sunMs, hour: ui.hour, kind: ui.dayOffset === 0 ? 'today' : 'avg' };
-
-  if (out.kind === 'today' && data.live) {
-    const H = data.live.hourly, i = liveIndex(dateStr, ui.hour), c = data.live.current;
-    const useCur = ui.live || i < 0;
-    out.wind = useCur ? c.wind_speed_10m : H.wind_speed_10m[i];
-    out.gust = useCur ? c.wind_gusts_10m : H.wind_gusts_10m[i];
-    out.dir = useCur ? c.wind_direction_10m : H.wind_direction_10m[i];
-    out.cloud = (useCur ? c.cloud_cover : H.cloud_cover[i]) / 100;
-    const i0 = Math.max(0, i), h0 = localToUTC(D.y, D.m, D.d, ui.hour);
-    out.dry = (c.precipitation > 0 && useCur) ? { rain: true, hours: 0 } :
-      dryingFrom(k => H.et0_fao_evapotranspiration[i0 + k], k => H.precipitation_probability[i0 + k], h0, k => H.wind_direction_10m[i0 + k]);
-  } else if (data.avg) {
-    const A = data.avg, base = doyIndex(D.m, D.d) * 24 + ui.hour, at = k => (base + k) % (366 * 24);
-    out.kind = 'avg';
-    out.wind = A.wind[base]; out.gust = A.gust[base]; out.dir = A.dir[base]; out.cloud = A.cloud[base] / 100;
-    out.dry = dryingFrom(k => A.et0[at(k)], k => A.rain[at(k)], localToUTC(D.y, D.m, D.d, ui.hour), k => A.dir[at(k)]);
-  } else { out.kind = 'none'; out.wind = 8; out.gust = 14; out.dir = 270; out.cloud = .2; out.dry = null; }
-
-  if (data.avg) {   // הממוצע של אותו יום ושעה, לרוח הרפאים
-    const k = doyIndex(D.m, D.d) * 24 + ui.hour;
-    out.avgWind = data.avg.wind[k]; out.avgGust = data.avg.gust[k]; out.avgDir = data.avg.dir[k];
-    out.avgDry = dryingFrom(j => data.avg.et0[(k + j) % (366 * 24)], j => data.avg.rain[(k + j) % (366 * 24)], localToUTC(D.y, D.m, D.d, ui.hour), j => data.avg.dir[(k + j) % (366 * 24)]);
-  }
-  out.shade = inShade(sunMs);
-  if (WIND_OVERRIDE) out.wind = +WIND_OVERRIDE;
-  return out;
-}
-
-// startMs: תחילת השעה הראשונה. dirAt: כיוון הרוח בכל שעה
-function dryingFrom(et0At, probAt, startMs, dirAt) {
-  let sum = 0;
-  for (let k = 0; k < 60; k++) {
-    const p = probAt ? probAt(k) : 0, e = et0At(k);
-    if (e == null) return { hours: Infinity };
-    if (p >= RAIN_PROB) return { rain: true, hours: k };
-    const shade = startMs != null && inShade(startMs + (k + .5) * 36e5) ? SHADE_FACTOR : 1;
-    const wa = dirAt && dirAt(k) != null ? windAngleFactor(dirAt(k)) : 1;
-    sum += e * shade * wa;
-    if (sum >= DRY_MM) return { hours: k + 1 };
-  }
-  return { hours: Infinity };
-}
-const hoursHe = n => n === 1 ? 'שעה' : n === 2 ? 'שעתיים' : `${n} שעות`;
-// מחזיר [שורה קטנה, משפט ראשי]
-function describe(res, startHour, avg) {
-  if (!res) return ['', 'אין נתונים ליום הזה'];
-  const pre = avg ? 'ביום ממוצע · ' : '';
-  if (res.rain) return [pre + (res.hours === 0 ? 'יורד או צפוי גשם' : `צפוי גשם בעוד ${hoursHe(res.hours)}`), 'לא כדאי לתלות כביסה'];
-  if (!isFinite(res.hours)) return [pre + 'זמן ייבוש משוער', 'הכביסה לא תתייבש ביומיים הקרובים'];
-  if (res.hours <= 6) return [pre + 'זמן ייבוש משוער', `הכביסה תתייבש תוך כ${res.hours <= 2 ? '' : '-'}${hoursHe(res.hours)}`];
-  const end = startHour + res.hours, word = end < 24 ? 'היום' : end < 48 ? 'מחר' : 'מחרתיים';
-  return [pre + 'זמן ייבוש משוער', `הכביסה תתייבש ${word} בסביבות ${pad(end % 24)}:00`];
-}
-
-function updateHud(s) {
-  const dateTxt = `יום ${WEEKDAYS[s.D.wd]}, ${s.D.d} ${MONTHS[s.D.m - 1]}`;
-  const timeTxt = ui.live ? (() => { const n = localNow(); return `${pad(n.h)}:${pad(n.min)}`; })() : `${pad(s.hour)}:00`;
-  $('place').textContent = `${PLACE} · ${dateTxt} · ${timeTxt}`;
-  const [small, big] = describe(s.dry, s.hour, s.kind === 'avg');
-  $('est').textContent = small; $('verdict').textContent = big;
-  let cmp = WIND_OVERRIDE ? `רוח בדיקה ${WIND_OVERRIDE} קמ״ש (W להחלפה)` : s.kind === 'avg' ? `רוח ממוצעת ${Math.round(s.wind)} קמ״ש` : `רוח עכשיו ${Math.round(s.wind)} קמ״ש`;
-  if (s.kind === 'today' && s.avgWind != null && !WIND_OVERRIDE)
-    cmp += ` · ממוצע ל-${s.D.d} ${MONTHS[s.D.m - 1].slice(1)} בשעה הזו: ${Math.round(s.avgWind)} קמ״ש`;
-  if (s.kind === 'avg' && data.avg) cmp += ` · ${data.avg.years}`;
-  const DIRS = ['צפון','צפון-מזרח','מזרח','דרום-מזרח','דרום','דרום-מערב','מערב','צפון-מערב'];
-  cmp += ` · נושבת מ${DIRS[Math.round(((s.dir % 360) + 360) % 360 / 45) % 8]}`;
-  const sp = sunPos(s.sunMs);
-  cmp += sp.el <= 0 ? ' · לילה' : s.shade ? ' · הכביסה בצל הבניינים' : ' · הכביסה בשמש';
-  if (data.liveSource === 'גיבוי מוקלט') cmp += ' · נתוני דוגמה, לא חיים';
-  $('compare').textContent = cmp;
-  $('mode').textContent = ui.live ? 'חי' : s.kind === 'today' ? 'היום' : 'ממוצע 10 שנים';
-  $('mode').className = s.kind === 'avg' ? 'avg' : '';
-  $('when').textContent = `${s.D.d} ${MONTH_NAMES[s.D.m - 1]}, ${pad(s.hour)}:00`;
-  $('day').value = ui.dayOffset; $('hour').value = ui.hour;
-  $('status').textContent = `${data.liveSource} · ${data.avgSource}`;
-}
-
-// ================= סצנה =================
-const renderer = new THREE.WebGLRenderer({ antialias: true });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-renderer.setSize(innerWidth, innerHeight);
-renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-renderer.toneMapping = THREE.ACESFilmicToneMapping;
-document.body.appendChild(renderer.domElement);
-
-const scene = new THREE.Scene();
-const camera = new THREE.PerspectiveCamera(40, innerWidth / innerHeight, 0.1, 3000);
-const CAM = new THREE.Vector3(0, 1.5, 7.4);
-camera.position.copy(CAM);
-
-// שמיים פיזיקליים
-const sky = new Sky(); sky.scale.setScalar(1000); scene.add(sky);
-const envScene = new THREE.Scene(), envSky = new Sky(); envSky.scale.setScalar(1000); envScene.add(envSky);
-const domeMat = new THREE.MeshBasicMaterial({ color: 0x9aa3ab, side: THREE.BackSide, transparent: true, opacity: 0, depthWrite: false, fog: false });
-const dome = new THREE.Mesh(new THREE.SphereGeometry(900, 32, 16), domeMat); scene.add(dome);
-const envDome = new THREE.Mesh(dome.geometry, domeMat); envScene.add(envDome);
-const pmrem = new THREE.PMREMGenerator(renderer);
-let envRT = null;
-
-const sun = new THREE.DirectionalLight(0xffffff, 2);
-sun.castShadow = true;
-sun.shadow.mapSize.set(2048, 2048);
-Object.assign(sun.shadow.camera, { left: -10, right: 10, top: 10, bottom: -6, near: 1, far: 140 });
-sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.02; sun.shadow.radius = 5;
-scene.add(sun, sun.target);
-const hemi = new THREE.HemisphereLight(0x8fa6c4, 0x4a4540, 0.2); scene.add(hemi);
-// מנורה על הגג, נדלקת בחושך
-const lamp = new THREE.PointLight(0xffb36b, 0, 14, 1.6); lamp.position.set(-4.2, 2.5, 2.2); scene.add(lamp);
-const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.05, 12, 8), new THREE.MeshBasicMaterial({ color: 0x333333 }));
-bulb.position.copy(lamp.position); scene.add(bulb);
-
-// ================= טקסטורות =================
-function canvasTex(size, draw, repeat = 1) {
-  const c = document.createElement('canvas'); c.width = c.height = size; draw(c.getContext('2d'), size);
-  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(repeat, repeat); return t;
-}
-const concrete = canvasTex(512, (g, s) => {
-  g.fillStyle = '#bdb6aa'; g.fillRect(0, 0, s, s);
-  for (let i = 0; i < 9000; i++) { const v = 150 + Math.random() * 70 | 0; g.fillStyle = `rgba(${v},${v - 6},${v - 14},.25)`; g.fillRect(Math.random() * s, Math.random() * s, 2, 2); }
-  g.strokeStyle = 'rgba(90,82,72,.22)'; g.lineWidth = 2;
-  for (let k = 0; k <= 4; k++) { g.beginPath(); g.moveTo(k * s / 4, 0); g.lineTo(k * s / 4, s); g.stroke(); g.beginPath(); g.moveTo(0, k * s / 4); g.lineTo(s, k * s / 4); g.stroke(); }
-}, 8);
-concrete.colorSpace = THREE.SRGBColorSpace;
-const weave = canvasTex(64, (g, s) => {   // מפת נורמלים עדינה של אריג
-  const img = g.createImageData(s, s);
-  for (let y = 0; y < s; y++) for (let x = 0; x < s; x++) {
-    const i = (y * s + x) * 4, a = Math.sin(x / s * Math.PI * 16), b = Math.sin(y / s * Math.PI * 16);
-    img.data[i] = 128 + a * 40 + (Math.random() - .5) * 20; img.data[i + 1] = 128 + b * 40 + (Math.random() - .5) * 20; img.data[i + 2] = 255; img.data[i + 3] = 255;
-  }
-  g.putImageData(img, 0, 0);
-});
-function shirtMask() {
-  const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'), S = 256;
-  g.fillStyle = '#000'; g.fillRect(0, 0, S, S); g.fillStyle = '#fff'; g.beginPath();
-  g.moveTo(S * .30, 0); g.lineTo(S * .42, 0); g.quadraticCurveTo(S * .5, S * .08, S * .58, 0);
-  g.lineTo(S * .70, 0); g.lineTo(S, S * .18); g.lineTo(S * .90, S * .38); g.lineTo(S * .76, S * .30);
-  g.lineTo(S * .76, S); g.lineTo(S * .24, S); g.lineTo(S * .24, S * .30); g.lineTo(S * .10, S * .38); g.lineTo(0, S * .18);
-  g.closePath(); g.fill(); return new THREE.CanvasTexture(c);
-}
-const SHIRT = shirtMask();
-
-// ================= גג =================
-const ground = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.MeshStandardMaterial({ map: concrete, roughness: .95 }));
-ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
-const wallMat = new THREE.MeshStandardMaterial({ color: 0xd8d1c4, roughness: .9 });
-function wall(w, h, d, x, z) {
-  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), wallMat);
-  m.position.set(x, h / 2, z); m.castShadow = m.receiveShadow = true; scene.add(m);
-}
-wall(16, 1.0, 0.25, 0, -4.8); wall(0.25, 1.0, 14, -7.2, 2); wall(0.25, 1.0, 14, 7.2, 2);
-// הבניינים מסביב, במקום ובגובה שהוגדרו למעלה. הם מטילים צל אמיתי על הכביסה.
-const bldMat = new THREE.MeshStandardMaterial({ color: 0xe2dccf, roughness: .95 });
-for (const b of BUILDINGS) {
-  const span = ((b.to - b.from + 360) % 360) || 360, mid = b.from + span / 2;
-  const width = 2 * b.dist * Math.tan(Math.min(span, 170) / 2 * Math.PI / 180);
-  const v = sunVector(0, mid);   // אותו סיבוב כמו השמש
-  const m = new THREE.Mesh(new THREE.BoxGeometry(width, b.height, 8), bldMat);
-  m.position.set(v.x * (b.dist + 4), b.height / 2, v.z * (b.dist + 4));
-  m.lookAt(0, b.height / 2, 0);
-  m.castShadow = m.receiveShadow = true; scene.add(m);
-}
-
-// ================= חבלים =================
-const SPAN = 4.6, ROPE_Y = 2.3, SAG = 0.12;
-const ropeY = (x, dy = 0) => ROPE_Y + dy - SAG * (1 - (x / SPAN) ** 2);
-const ghostLineMats = [];
-function buildLine(z, ghost, dy = 0) {
-  const mat = new THREE.MeshStandardMaterial({ color: ghost ? 0xcfd3d6 : 0x8d8a84, roughness: .6, metalness: ghost ? 0 : .4, transparent: ghost, opacity: ghost ? .35 : 1 });
-  if (ghost) ghostLineMats.push(mat);
-  for (const x of [-SPAN, SPAN]) {
-    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.035, ROPE_Y + 0.1, 12), mat);
-    pole.position.set(x, (ROPE_Y + 0.1) / 2, z); pole.castShadow = !ghost; scene.add(pole);
-  }
-  const pts = []; for (let i = 0; i <= 40; i++) { const x = -SPAN + i / 40 * SPAN * 2; pts.push(new THREE.Vector3(x, ropeY(x, dy), z)); }
-  const rope = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 80, 0.005, 6), mat);
-  rope.castShadow = !ghost; scene.add(rope);
-}
-
-// ================= בד =================
-const sunU = { dir: { value: new THREE.Vector3() }, col: { value: new THREE.Color() } };
-class Cloth {
-  constructor({ x0, w, h, z, nx, ny, shirt, ghost, dy = 0, color = 0xf4f2ec, towel = false }) {
-    this.nx = nx; this.ny = ny;
-    const geo = new THREE.PlaneGeometry(w, h, nx, ny);
-    let mat;
-    if (ghost) {
-      mat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1, side: THREE.DoubleSide, transparent: true, opacity: .2, depthWrite: false, alphaMap: shirt ? SHIRT : null });
-    } else {
-      const nm = weave.clone(); nm.needsUpdate = true; nm.repeat.set(w * (towel ? 30 : 14), h * (towel ? 30 : 14));
-      mat = new THREE.MeshPhysicalMaterial({ color, roughness: towel ? 1 : .88, sheen: 1, sheenRoughness: .7, sheenColor: 0xffffff,
-        side: THREE.DoubleSide, normalMap: nm, normalScale: new THREE.Vector2(towel ? .45 : .12, towel ? .45 : .12), alphaMap: shirt ? SHIRT : null, alphaTest: shirt ? .5 : 0 });
-      // אור שעובר דרך הבד כשהשמש מאחוריו
-      mat.onBeforeCompile = sh => {
-        sh.uniforms.uSunDirV = sunU.dir; sh.uniforms.uSunCol = sunU.col; sh.uniforms.uTrans = { value: towel ? 0.35 : 1.5 };
-        sh.fragmentShader = 'uniform vec3 uSunDirV;\nuniform vec3 uSunCol;\nuniform float uTrans;\n' + sh.fragmentShader.replace('#include <lights_fragment_end>',
-          `#include <lights_fragment_end>
-           float tr = pow(max(0.0, dot(-normal, uSunDirV) * 0.8 + 0.2), 1.2);
-           reflectedLight.directDiffuse += diffuseColor.rgb * uSunCol * tr * uTrans;`);
-      };
-    }
-    this.mat = mat;
-    this.mesh = new THREE.Mesh(geo, mat);
-    this.mesh.castShadow = !ghost; this.mesh.receiveShadow = !ghost; this.mesh.frustumCulled = false;
-    if (shirt && !ghost) this.mesh.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, alphaMap: SHIRT, alphaTest: .5 });
-    scene.add(this.mesh);
-
-    const n = (nx + 1) * (ny + 1);
-    this.pos = new Float32Array(n * 3); this.prev = new Float32Array(n * 3); this.pinned = new Map();
-    for (let r = 0; r <= ny; r++) for (let c = 0; c <= nx; c++) {
-      const i = r * (nx + 1) + c, x = x0 + c / nx * w, y = ropeY(x, dy) - r / ny * h;
-      this.pos.set([x, y, z], i * 3); this.prev.set([x, y, z], i * 3);
-    }
-    const pinCols = shirt ? [Math.round(nx * .3), Math.round(nx * .7)] : Array.from({ length: Math.floor(nx / 4) + 1 }, (_, k) => Math.min(nx, k * 4));
-    for (const c of new Set(pinCols)) {
-      const x = x0 + c / nx * w; this.pinned.set(c, [x, ropeY(x, dy) - 0.01, z]);
-      if (!ghost) {
-        const pin = new THREE.Mesh(new THREE.BoxGeometry(0.016, 0.07, 0.022), new THREE.MeshStandardMaterial({ color: 0xa98257, roughness: .7 }));
-        pin.position.set(x, ropeY(x, dy) - 0.02, z + 0.012);
-        pin.material.color.set(PIN_COLORS[(Math.random() * PIN_COLORS.length) | 0]); pin.castShadow = true; scene.add(pin);
-      }
-    }
-    const cons = [], add = (a, b) => cons.push(a, b, Math.hypot(this.pos[a * 3] - this.pos[b * 3], this.pos[a * 3 + 1] - this.pos[b * 3 + 1]));
-    for (let r = 0; r <= ny; r++) for (let c = 0; c <= nx; c++) {
-      const i = r * (nx + 1) + c;
-      if (c < nx) add(i, i + 1); if (r < ny) add(i, i + nx + 1);
-      if (c < nx && r < ny) { add(i, i + nx + 2); add(i + 1, i + nx + 1); }
-      if (c < nx - 1) add(i, i + 2); if (r < ny - 1) add(i, i + 2 * (nx + 1));
-    }
-    this.cons = new Float32Array(cons);
-  }
-  step(dt, wind, t) {
-    const p = this.pos, q = this.prev, nrm = this.mesh.geometry.attributes.normal.array;
-    const n = p.length / 3, dt2 = dt * dt, damp = 0.985, speed = Math.hypot(wind.x, wind.z);
-    const wx = speed ? wind.x / speed : 0, wz = speed ? wind.z / speed : 0;
-    for (let i = 0; i < n; i++) {
-      const k = i * 3, x = p[k];
-      const local = speed * (1 + 0.28 * Math.sin(t * 2.7 + x * 1.9) * Math.sin(t * 1.3 + p[k + 1] * 2.3));
-      const f = 0.3 * Math.pow(local, 1.5) * (nrm[k] * wx + nrm[k + 2] * wz);
-      const ax = nrm[k] * f + 0.25 * local * wx, ay = nrm[k + 1] * f - 9.8, az = nrm[k + 2] * f + 0.25 * local * wz;
-      const vx = (p[k] - q[k]) * damp, vy = (p[k + 1] - q[k + 1]) * damp, vz = (p[k + 2] - q[k + 2]) * damp;
-      q[k] = p[k]; q[k + 1] = p[k + 1]; q[k + 2] = p[k + 2];
-      p[k] += vx + ax * dt2; p[k + 1] += vy + ay * dt2; p[k + 2] += vz + az * dt2;
-    }
-    const c = this.cons;
-    for (let it = 0; it < 10; it++) {
-      for (let j = 0; j < c.length; j += 3) {
-        const a = c[j] * 3, b = c[j + 1] * 3, dx = p[b] - p[a], dy = p[b + 1] - p[a + 1], dz = p[b + 2] - p[a + 2];
-        const d = Math.sqrt(dx * dx + dy * dy + dz * dz) || 1e-6, s = (d - c[j + 2]) / d * 0.5;
-        p[a] += dx * s; p[a + 1] += dy * s; p[a + 2] += dz * s; p[b] -= dx * s; p[b + 1] -= dy * s; p[b + 2] -= dz * s;
-      }
-      for (const [col, xyz] of this.pinned) p.set(xyz, col * 3);
-    }
-    for (let i = 0; i < n; i++) if (p[i * 3 + 1] < 0.02) p[i * 3 + 1] = 0.02;
-  }
-  sync() { const g = this.mesh.geometry; g.attributes.position.array.set(this.pos); g.attributes.position.needsUpdate = true; g.computeVertexNormals(); }
-}
-
-// כביסה צפופה על שני חבלים קרובים, בגדלים ובגוונים שונים של לבן (לפי דימויי ההשראה)
-const WHITE = 0xf5f6f7, CREAM = 0xf1ebdf, IVORY = 0xf3f0e8, TOWEL = 0xe8e0d0;
-const PIN_COLORS = [0xa98257, 0x5f8f7d, 0x7d9bb0, 0xc9b27a];
-const LINES = [{ z: 0, dy: 0 }, { z: -0.75, dy: 0.08 }];
-const LAYOUT = [
-  // חבל קדמי
-  { line: 0, x0: -4.35, w: 1.9,  h: 1.55, nx: 18, ny: 15, color: WHITE },
-  { line: 0, x0: -2.35, w: 0.7,  h: 1.05, nx: 8,  ny: 12, color: TOWEL, towel: true },
-  { line: 0, x0: -1.55, w: 1.6,  h: 1.3,  nx: 16, ny: 13, color: IVORY },
-  { line: 0, x0: 0.15,  w: 0.6,  h: 0.42, nx: 7,  ny: 5,  color: WHITE },
-  { line: 0, x0: 0.85,  w: 2.0,  h: 1.65, nx: 19, ny: 16, color: CREAM },
-  { line: 0, x0: 2.95,  w: 0.6,  h: 0.42, nx: 7,  ny: 5,  color: IVORY },
-  { line: 0, x0: 3.6,   w: 0.75, h: 1.1,  nx: 8,  ny: 12, color: TOWEL, towel: true },
-  // חבל אחורי, מוסט, נראה בין הפריטים שבחזית
-  { line: 1, x0: -3.9,  w: 1.5,  h: 1.25, nx: 14, ny: 12, color: CREAM },
-  { line: 1, x0: -2.25, w: 1.7,  h: 1.45, nx: 16, ny: 14, color: WHITE },
-  { line: 1, x0: -0.4,  w: 1.2,  h: 1.0,  nx: 12, ny: 10, color: IVORY },
-  { line: 1, x0: 0.95,  w: 1.6,  h: 1.35, nx: 15, ny: 13, color: WHITE },
-  { line: 1, x0: 2.7,   w: 1.6,  h: 1.3,  nx: 15, ny: 13, color: CREAM },
-];
-LINES.forEach(l => buildLine(l.z, false, l.dy));
-const front = LAYOUT.map(l => new Cloth({ ...l, z: LINES[l.line].z, dy: LINES[l.line].dy }));
-const ghosts = [];
-[...front, ...ghosts].forEach(c => c.sync());
-
-// ================= רוח =================
-function makeGusts() {
-  let level = 0, target = 0, next = 0;
-  return (t, dt, ratio) => {
-    if (t > next) { target = Math.random() < .45 ? Math.random() * Math.max(0, ratio - 1) : 0; next = t + 2 + Math.random() * 6; }
-    level += (target - level) * Math.min(1, dt * 1.5);
-    return 1 + level + .12 * Math.sin(t * .9) * Math.sin(t * .37 + 1);
-  };
-}
-const gustF = makeGusts(), gustG = makeGusts();
-// הרוח נושבת אל כיוון dir+180, ביחס לכיוון החבל. רוח לאורך החבל כמעט לא פותחת את הסדינים, כמו במציאות.
-// jitter: הכיוון של רוח אמיתית רועד בכמה עשרות מעלות במשבים, ולכן גם רוח מקבילה מנפנפת לפעמים.
-function windVec(kmh, dirTrue, factor, jitter = 0) {
-  const dir = dirTrue - (LINE_BEARING - 90) + jitter;
-  const r = dir * Math.PI / 180, ms = kmh / 3.6 * factor;
-  return { x: Math.sin(r) * ms, z: -Math.cos(r) * ms };
-}
-
-// ================= צליל =================
-let audio = null;
-function startAudio() {
-  const ac = new (window.AudioContext || window.webkitAudioContext)();
-  const buf = ac.createBuffer(1, ac.sampleRate * 3, ac.sampleRate), d = buf.getChannelData(0);
-  let last = 0; for (let i = 0; i < d.length; i++) { const w = Math.random() * 2 - 1; last = (last + .04 * w) / 1.04; d[i] = last * 3.5 + w * .15; }
-  const src = ac.createBufferSource(); src.buffer = buf; src.loop = true;
-  const band = ac.createBiquadFilter(); band.type = 'bandpass'; band.Q.value = .6;
-  const gain = ac.createGain(); gain.gain.value = 0;
-  const src2 = ac.createBufferSource(); src2.buffer = buf; src2.loop = true; src2.playbackRate.value = 1.7;
-  const hp = ac.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 1800;
-  const flap = ac.createGain(); flap.gain.value = 0;
-  src.connect(band).connect(gain).connect(ac.destination); src2.connect(hp).connect(flap).connect(ac.destination);
-  src.start(); src2.start(); audio = { ac, band, gain, flap };
-}
-function updateAudio(ms) {
-  if (!audio) return; const t = audio.ac.currentTime;
-  audio.gain.gain.setTargetAtTime(Math.min(.9, .04 + ms * .055), t, .15);
-  audio.band.frequency.setTargetAtTime(220 + ms * 55, t, .2);
-  audio.flap.gain.setTargetAtTime(Math.min(.12, Math.max(0, ms - 3) * .012), t, .1);
-}
-
-// ================= ממשק =================
-function touch() { ui.lastTouch = Date.now(); document.body.classList.remove('idle'); $('ctrl').classList.remove('hidden'); }
-$('day').addEventListener('input', e => { ui.live = false; ui.dayOffset = +e.target.value; touch(); });
-$('hour').addEventListener('input', e => { ui.live = false; ui.hour = +e.target.value; touch(); });
-$('nowBtn').addEventListener('click', () => { ui.live = true; touch(); });
-addEventListener('mousemove', touch);
-$('enter').addEventListener('click', e => { e.currentTarget.remove(); startAudio(); document.documentElement.requestFullscreen?.().catch(() => {}); touch(); });
-function download(name, obj) {
-  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(obj)], { type: 'application/json' })); a.download = name; a.click();
-}
-addEventListener('keydown', e => {
-  const k = e.key;
-  if (k === 'f' || k === 'F') document.documentElement.requestFullscreen?.();
-  if (k === 's' || k === 'S') download('backup.json', { saved_at: new Date().toISOString(), place: PLACE, ...data.live });
-  if (k === 'a' || k === 'A') data.avg && download('averages.json', data.avg);
-  if (k === 'n' || k === 'N') ui.live = true;
-  if (k === 'w' || k === 'W') WIND_OVERRIDE = TEST_WINDS[(TEST_WINDS.indexOf(WIND_OVERRIDE) + 1) % TEST_WINDS.length];
-  if (k === 'ArrowLeft') { ui.live = false; ui.dayOffset = Math.min(182, ui.dayOffset + 1); }
-  if (k === 'ArrowRight') { ui.live = false; ui.dayOffset = Math.max(-182, ui.dayOffset - 1); }
-  if (k === 'ArrowUp') { ui.live = false; ui.hour = (ui.hour + 1) % 24; }
-  if (k === 'ArrowDown') { ui.live = false; ui.hour = (ui.hour + 23) % 24; }
-  touch();
-});
-addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
-
-// ================= תאורה לפי שמש ועננים =================
-const cur = { wind: 8, gust: 14, dir: 270, avgWind: 8, avgDir: 270, cloud: .2, sun: new THREE.Vector3(0, 1, 0), ghost: 1 };
-let lastEnv = { sun: new THREE.Vector3(9, 9, 9), cloud: -1 }, envTimer = 0;
-const warm = new THREE.Color(0xff9a4d), white = new THREE.Color(0xfff6ea), tmp = new THREE.Color();
-
-function applyLighting(dt) {
-  const el = Math.asin(THREE.MathUtils.clamp(cur.sun.y, -1, 1)) * 180 / Math.PI;
-  const dayK = THREE.MathUtils.smoothstep(el, -4, 8), cloud = cur.cloud;
-  for (const s of [sky, envSky]) {
-    const u = s.material.uniforms;
-    u.sunPosition.value.copy(cur.sun);
-    u.turbidity.value = 2.5 + cloud * 8; u.rayleigh.value = 1.8 - cloud * 1.2;
-    u.mieCoefficient.value = .005 + cloud * .02; u.mieDirectionalG.value = .8;
-  }
-  const domeBright = .06 + .55 * dayK;
-  domeMat.color.setRGB(domeBright * .95, domeBright, domeBright * 1.05);
-  domeMat.opacity = Math.min(.9, Math.pow(cloud, 1.4) * 1.05);
-
-  sun.position.copy(cur.sun).multiplyScalar(70); sun.target.position.set(0, 0, 0);
-  tmp.copy(warm).lerp(white, THREE.MathUtils.smoothstep(el, 0, 28));
-  sun.color.copy(tmp); sun.intensity = 2.6 * dayK * (1 - .8 * cloud);
-  sunU.col.value.copy(tmp).multiplyScalar(sun.intensity * .5);
-  sunU.dir.value.copy(cur.sun).transformDirection(camera.matrixWorldInverse);
-  hemi.intensity = .12 + .1 * (1 - dayK);
-  const night = 1 - THREE.MathUtils.smoothstep(el, -8, 2);
-  lamp.intensity = 7 * night; bulb.material.color.setRGB(.2 + night, .2 + night * .7, .2 + night * .4);
-  const high = THREE.MathUtils.smoothstep(el, 5, 60);
-  renderer.toneMappingExposure = .62 - .22 * high + .7 * night;
-  const envI = .3 + .3 * dayK;
-  [...front.map(c => c.mat), ground.material, wallMat].forEach(m => m.envMapIntensity = envI);
-  document.documentElement.style.setProperty('--ink', el > 3 && cloud < .85 ? '#26313a' : '#eef2f6');
-
-  envTimer -= dt;
-  if (envTimer <= 0 && (lastEnv.sun.distanceTo(cur.sun) > .01 || Math.abs(lastEnv.cloud - cloud) > .03)) {
-    envTimer = .4; lastEnv.sun.copy(cur.sun); lastEnv.cloud = cloud;
-    envDome.material = domeMat;
-    const rt = pmrem.fromScene(envScene, 0, .1, 2000);
-    scene.environment = rt.texture; envRT?.dispose(); envRT = rt;
-  }
-}
-
-// ================= לולאה =================
-const clock = new THREE.Clock(); let acc = 0, hudT = 0, state = null;
-const DT = 1 / 90;
-function loop() {
-  const dt = Math.min(clock.getDelta(), .05), t = clock.elapsedTime;
-  if (!ui.live && Date.now() - ui.lastTouch > IDLE_RETURN_MS) ui.live = true;
-  if (Date.now() - ui.lastTouch > 5000) { document.body.classList.add('idle'); $('ctrl').classList.add('hidden'); }
-
-  state = resolve();
-  const k = Math.min(1, dt * 1.2);   // מעבר רך בין מצבים
-  cur.wind += (state.wind - cur.wind) * k; cur.gust += (state.gust - cur.gust) * k;
-  cur.dir += (((state.dir - cur.dir + 540) % 360) - 180) * k;
-  cur.cloud += (state.cloud - cur.cloud) * k;
-  if (state.avgWind != null) { cur.avgWind += (state.avgWind - cur.avgWind) * k; cur.avgDir += (((state.avgDir - cur.avgDir + 540) % 360) - 180) * k; }
-  const sp = sunPos(state.sunMs); cur.sun.lerp(sunVector(sp.el, sp.az), Math.min(1, dt * 2.5)).normalize();
-  cur.ghost += ((state.kind === 'today' ? 1 : 0) - cur.ghost) * k;
-  ghosts.forEach(c => { c.mesh.visible = false; });
-  ghostLineMats.forEach(m => m.opacity = .35 * cur.ghost);
-
-  const gf = gustF(t, dt, cur.wind > 0 ? cur.gust / cur.wind : 1.5), gg = gustG(t, dt, 1.5);
-  const jit = 28 * Math.sin(t * .31) * Math.sin(t * .13 + 2) + 12 * Math.sin(t * 1.1);
-  const wf = windVec(cur.wind, cur.dir, gf, jit), wg = windVec(cur.avgWind, cur.avgDir, gg);
-  acc += dt;
-  while (acc >= DT) { front.forEach(c => c.step(DT, wf, t));  acc -= DT; }
-  [...front, ...ghosts].forEach(c => c.sync());
-
-  camera.position.set(CAM.x + Math.sin(t * .11) * .06, CAM.y + Math.sin(t * .17) * .03, CAM.z);
-  camera.lookAt(0, 1.45, 0);
-  camera.updateMatrixWorld();
-  applyLighting(dt);
-  updateAudio(cur.wind / 3.6 * gf);
-  hudT -= dt; if (hudT <= 0) { hudT = .25; updateHud(state); }
-  renderer.render(scene, camera);
-  requestAnimationFrame(loop);
-}
-
-await refreshLive();
-loop();
-loadAverages();
-setInterval(refreshLive, 10 * 60 * 1000);
-</script>
+<section class="band ask"><div class="in"><h2>שלוש החלטות לפגישה</h2><ul>
+<li>האם שימוש חדש בטכנולוגיה קיימת הוא חידוש מספק לקורס?</li>
+<li>האם נכון שהגוף משנה והמתכון מכין, או שהגוף צריך להוביל את כל המקלחת?</li>
+<li>המשתמשת הראשית היא מי שמתקלחת בערב בבית משותף ומתקשה לסיים. האם זה ממוקד מספיק?</li>
+</ul></div></section>
+</main>
+<script src="body.js"></script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="module" src="sim.js"></script>
 </body>
 </html>
